@@ -1,6 +1,6 @@
 # Building Apache Tomcat
 
-Apache Tomcat version 8.0.30 has been successfully built and tested for Linux on z Systems. The following instructions can be used for RHEL 7.1/6.6 and SLES 12/11.
+Apache Tomcat version 8.0.32 has been successfully built and tested for Linux on z Systems. The following instructions can be used for RHEL 7.1/6.6 and SLES 12/11.
 
 _**General Notes:**_  
 i) _When following the steps below please use a standard permission user unless otherwise specified._
@@ -85,8 +85,7 @@ Following are the build dependencies for Apache Tomcat:
 
 			ant
 
-**Note:**
-* `ant` command will download dependencies, when executed the first time. Ensure that you have write permissions to the folder where the dependencies are saved.
+**Note:** `ant` command will download dependencies, when executed the first time. Ensure that you have write permissions to the folder where the dependencies are saved.
 
 * Set CATALINA_HOME and PATH
 
@@ -122,7 +121,7 @@ Following are the build dependencies for Apache Tomcat:
 			
 	
 #### References:
-http://tomcat.apache.org/
-http://tomcat.apache.org/download-80.cgi
-https://github.com/apache/tomcat/blob/trunk/BUILDING.txt
+* http://tomcat.apache.org/
+* http://tomcat.apache.org/download-80.cgi
+* https://github.com/apache/tomcat/blob/trunk/BUILDING.txt
  
