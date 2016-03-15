@@ -1,4 +1,4 @@
-The [MongoDB Ruby Driver](http://docs.mongodb.org/ecosystem/drivers/ruby/) can be built for Linux on z Systems running SLES 12, SLES 11, RHEL 7 and RHEL 6 by following these instructions.  Versions 1.12, 2.1.0 and 2.2.2 have been successfully built & tested this way. 
+The [MongoDB Ruby Driver](http://docs.mongodb.org/ecosystem/drivers/ruby/) can be built for Linux on z Systems running SLES 12, SLES 11, RHEL 7 and RHEL 6 by following these instructions.  Versions 1.12, 2.1.0 and 2.2.4 have been successfully built & tested this way. 
 
 _**General Notes:**_ 	
 _i) When following the steps below please use a standard permission user unless otherwise specified._  
@@ -20,7 +20,7 @@ _iii) For convenience `vi` has been used in the instructions below when editing 
 
 2. Build Ruby from source (**only for Mongo 2.x and RHEL 6.6 / SLES 11**)
 
-    Ruby MongoDB Driver 2.x requires Ruby version >= 1.9.3 and the RPM packages available for RHEL 6.6 and SLES 11 are too low level. Instructions for building Ruby 2.2.1 are available [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Ruby).
+    Ruby MongoDB Driver 2.x requires Ruby version >= 1.9.3 and the RPM packages available for RHEL 6.6 and SLES 11 are too low level. Instructions for building Ruby 2.2.4 are available [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Ruby).
 3. Correct the gem environment for a standard user (skip if on RHEL 7.1)
 
     ```shell
@@ -39,9 +39,9 @@ _iii) For convenience `vi` has been used in the instructions below when editing 
     ```shell
     gem install mongo -v '2.1.0'
     ```
-    For the `2.2.2` version install mongo gem as given below:
+    For the `2.2.4` version install mongo gem as given below:
     ```shell
-    gem install mongo -v '2.2.2'
+    gem install mongo -v '2.2.4'
     ```
     _**Note:** If the `-v` flag is omitted entirely the latest version will be installed
 
@@ -174,7 +174,7 @@ The example code section given below is used to perform a basic test to ensure t
     ```
     _**Note:** The DEBUG messages are expected from the driver, and unlike `BSON is using the pure Ruby implementation` is expected due to our disabling native earlier_
     
-   **Mongo Ruby Driver 2.2.2**  
+   **Mongo Ruby Driver 2.2.4**  
    
    ```shell
     require 'mongo'
@@ -191,7 +191,7 @@ The example code section given below is used to perform a basic test to ensure t
 
     db[:collection].drop
 
-    result = db[:collection].insert_one({ company: 'IBM' , project: 'MongoDB Driver', language: 'Ruby', version: '2.2.2'})
+    result = db[:collection].insert_one({ company: 'IBM' , project: 'MongoDB Driver', language: 'Ruby', version: '2.2.4'})
 
     3.times { |i| db[:collection].insert_one({ _id: i+1, line: i+1 }) }
 
@@ -207,7 +207,7 @@ The example code section given below is used to perform a basic test to ensure t
     ```
     Executing the test program should produce output similar to this (the Object Ids will vary, but typically will be consecutive):
     ```shell
-    {"_id"=>BSON::ObjectId('000002aafe4122006d000002'), "company"=>"IBM", "project"=>"MongoDB Driver", "language"=>"Ruby", "version"=>"2.2.2"}
+    {"_id"=>BSON::ObjectId('000002aafe4122006d000002'), "company"=>"IBM", "project"=>"MongoDB Driver", "language"=>"Ruby", "version"=>"2.2.4"}
     {"_id"=>1, "line"=>1}
     {"_id"=>2, "line"=>2}
     {"_id"=>3, "line"=>3}
