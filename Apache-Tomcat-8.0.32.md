@@ -1,6 +1,6 @@
 # Building Apache Tomcat
 
-Apache Tomcat version 8.0.32 has been successfully built and tested for Linux on z Systems. The following instructions can be used for RHEL 7.1/6.6 and SLES 12/11.
+Apache Tomcat version 8.0.32 has been successfully built and tested for Linux on z Systems. The following instructions can be used for RHEL 7.1 and SLES 12.
 
 _**General Notes:**_  
 i) _When following the steps below please use a standard permission user unless otherwise specified._
@@ -16,23 +16,25 @@ Following are the build dependencies for Apache Tomcat:
 * Ant
 
 **Dependency Installation Notes:**   
-* RHEL6.6:
-
-			sudo yum install -y wget git tar java-1.7.1-ibm-devel.s390x
 						
 * RHEL7.1:
 
-			sudo yum install -y wget git tar java-1.8.0-openjdk-devel.s390x
+			sudo yum install -y wget git tar java-1.8.0-openjdk-devel.s390x make gcc
 			
 * SLES12:
 
-			sudo zypper install -y wget git-core tar java-1.7.0-openjdk-devel.s390x
+			sudo zypper install -y wget git-core tar java-1.7.0-openjdk-devel.s390x make gcc
 
-* SLES11:
+* Install OpenSSL verison 1.0.2 using following steps on RHEL7.1 and SLES12:
 
-			sudo zypper install -y wget tar git-core java-1_7_0-ibm-devel-1.7.0_sr9.10-9.1.s390x
+             git clone https://github.com/openssl/openssl.git
+             cd openssl
+             git checkout OpenSSL_1_0_2d
+             ./config --prefix=/usr --openssldir=/usr/local/openssl shared
+             make
+             make install
 
-* Install Ant using following steps on RHEL7.1/6.6 and SLES12/11:
+* Install Ant using following steps on RHEL7.1 and SLES12:
 
     Download a binary distribution of Ant from:
 		http://ant.apache.org/bindownload.cgi
@@ -44,11 +46,6 @@ Following are the build dependencies for Apache Tomcat:
 #### Step 2: Set Environment Variables
 * Set JAVA_HOME and PATH
 
-	* RHEL6.6:
-
-				export JAVA_HOME=/usr/lib/jvm/java
-				export PATH=$PATH:$JAVA_HOME/bin
-
 	* RHEL7.1:
 
 				export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk
@@ -58,12 +55,8 @@ Following are the build dependencies for Apache Tomcat:
 
 				export JAVA_HOME=/usr/lib64/jvm/java-1.7.0-openjdk
 				export PATH=$PATH:$JAVA_HOME/bin
-	* SLES11:
-
-				export JAVA_HOME=/usr/lib64/jvm/java-1.7.0-ibm-1.7.0
-				export PATH=$PATH:$JAVA_HOME/bin
-			
-* Set ANT_HOME and PATH (For RHEL7.1/6.6 and SLES12/11)
+	
+* Set ANT_HOME and PATH (For RHEL7.1 and SLES12)
 
 				export ANT_HOME=/<source_root>/apache-ant-1.9.6
 				export PATH=$PATH:$ANT_HOME/bin
@@ -87,6 +80,25 @@ Following are the build dependencies for Apache Tomcat:
 
 **Note:** `ant` command will download dependencies, when executed the first time. Ensure that you have write permissions to the folder where the dependencies are saved.
 
+* Run tests (Optional)
+
+			ant test
+
+**Note:** Following tests may fail due to system performance and successfully pass with respective changes:
+
+	1. org.apache.catalina.mapper.TestMapperPerformance:
+        2. org.apache.tomcat.websocket.TestWebSocketFrameClient:
+        3. org.apache.tomcat.websocket.TestWebSocketFrameClientSSL:
+           - echo "test.excludePerformance=true" >> build.properties
+           - echo "test.relaxTiming=true" >> build.properties
+           - Change WAIT_TIME_MILLIS to 'public static final long WAIT_TIME_MILLIS = 60000000000L' in 
+              test/org/apache/tomcat/websocket/TesterFirehoseServer.java
+           - Change SEND_TIME_OUT_MILLIS to 'public static final long SEND_TIME_OUT_MILLIS = 50000000000L;' in 
+              test/org/apache/tomcat/websocket/TesterFirehoseServer.java
+           - Change MESSAGE_SIZE to 128 in 'test/org/apache/tomcat/websocket/TesterFirehoseServer.java'
+        4. org.apache.tomcat.websocket.server.TestClose case fails consistently on all distributions.   
+				
+	
 * Set CATALINA_HOME and PATH
 
 			export CATALINA_HOME=/<source_root>/tomcat80/output/build
