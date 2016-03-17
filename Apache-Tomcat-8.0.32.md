@@ -86,7 +86,7 @@ Following are the build dependencies for Apache Tomcat:
 
 **Note:** Following tests may fail due to system performance and successfully pass with respective changes:
 
-	1. org.apache.catalina.mapper.TestMapperPerformance:
+	    1. org.apache.catalina.mapper.TestMapperPerformance:
         2. org.apache.tomcat.websocket.TestWebSocketFrameClient:
         3. org.apache.tomcat.websocket.TestWebSocketFrameClientSSL:
            - echo "test.excludePerformance=true" >> build.properties
