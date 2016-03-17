@@ -27,12 +27,13 @@ Following are the build dependencies for Apache Tomcat:
 
 * Install OpenSSL verison 1.0.2 using following steps on RHEL7.1 and SLES12:
 
+             cd /<source_root>/
              git clone https://github.com/openssl/openssl.git
              cd openssl
              git checkout OpenSSL_1_0_2d
              ./config --prefix=/usr --openssldir=/usr/local/openssl shared
              make
-             make install
+             sudo make install
 
 * Install Ant using following steps on RHEL7.1 and SLES12:
 
