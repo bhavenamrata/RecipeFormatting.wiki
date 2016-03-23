@@ -86,7 +86,7 @@ Following are the build dependencies for Apache Tomcat:
 			cd /<source_root>/tomcat80
 			git checkout TOMCAT_8_0_32
 		
-* Create build properties file and log file
+* Create build properties file
 
 			cd /<source_root>/tomcat80
 			cp build.properties.default build.properties
