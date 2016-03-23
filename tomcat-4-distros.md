@@ -32,7 +32,7 @@ Following are the build dependencies for Apache Tomcat:
 
 			sudo zypper install -y wget tar git-core java-1_7_0-ibm-devel-1.7.0_sr9.10-9.1.s390x make gcc
 
-* Install OpenSSL version 1.0.2 using following steps for RHEL7.1 and SLES12
+* Install OpenSSL version 1.0.2 using following steps for RHEL7.1/6.6 and SLES12/11
 
 			 cd /<source_root>/
              git clone https://github.com/openssl/openssl.git
@@ -101,24 +101,6 @@ Following are the build dependencies for Apache Tomcat:
 
 			ant test
 
-	**Note:** 
-		
-		Following test cases may fail due to system performance
-
-			1. org.apache.catalina.mapper.TestMapperPerformance
-			2. org.apache.tomcat.websocket.TestWebSocketFrameClient
-			3. org.apache.tomcat.websocket.TestWebSocketFrameClientSSL
-			
-			Below are the changes to fix the above test cases
-				echo "test.excludePerformance=true" >> build.properties
-				echo "test.relaxTiming=true" >> build.properties
-				sed -i 's/public static final int MESSAGE_SIZE = .*\;/public static final int MESSAGE_SIZE = 128\;/' test/org/apache/tomcat/websocket/TesterFirehoseServer.java
-				sed -i 's/public static final long WAIT_TIME_MILLIS = .*\;/public static final long WAIT_TIME_MILLIS = 60000000000L\;/' test/org/apache/tomcat/websocket/TesterFirehoseServer.java
-				sed -i 's/public static final long SEND_TIME_OUT_MILLIS = .*\;/public static final long SEND_TIME_OUT_MILLIS = 50000000000L\;/' test/org/apache/tomcat/websocket/TesterFirehoseServer.java
-				
-		Following test case will Fail
-		
-			1. org.apache.tomcat.websocket.server.TestClose
 * Set CATALINA_HOME and PATH
 
 			export CATALINA_HOME=/<source_root>/tomcat80/output/build
