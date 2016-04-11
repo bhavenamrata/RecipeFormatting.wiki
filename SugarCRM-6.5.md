@@ -58,7 +58,7 @@ deb-src http://ports.ubuntu.com/ubuntu-ports/ xenial-updates main restricted uni
     sudo chown -R www-data:www-data /var/www/sugarcrm
     sudo chmod -R 755 /var/www/sugarcrm 
      ```
-6. Edit the `/etc/php5/apache2/php.ini` file to set `memory_limit` to `128M` and `upload_max_filesize` to `20M`
+6. Edit the `/etc/php/7.0/apache2/php.ini` file to set `memory_limit` to `128M` and `upload_max_filesize` to `20M`
      
      ```
     [...]
@@ -67,7 +67,7 @@ deb-src http://ports.ubuntu.com/ubuntu-ports/ xenial-updates main restricted uni
     [...]
     ; Maximum allowed size for uploaded files.
     ;upload_max_filesize = 2M
-    upload_max_filesize = 10M
+    upload_max_filesize = 20M
     [...]
      ```
 7. Restart Apache service
