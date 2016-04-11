@@ -1,6 +1,6 @@
 # Building Apigility
 
-Apigility version 1.3.1 has been successfully built and tested for Linux on z Systems. The following instructions can be used for RHEL 7.1/6.6 , SLES 12/11 and UBUNTU.
+Apigility can be built for Linux on z Systems running RHEL 6.6, RHEL 7.1, SLES 11 and SLES 12, by following these instructions. Version 1.3.2 has been successfully built & tested this way.
 
 ##### General Notes:
       
@@ -11,71 +11,41 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
 
 ### Section 1: Install the following dependencies
 
-RHEL7.1:
-```
-yum install -y curl openssl openssl-devel git wget gcc tar libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel 
-```
-RHEL6.6:
-```
-yum install -y curl openssl openssl-devel git wget gcc tar ibtool autoconf 		make pcre pcre-devel libxml2 libxml2-devel libexpat-devel  httpd-devel
-```
-
-SLES12:
-```
-zypper install -y curl openssl openssl-devel git wget gcc tar libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel
-```
-	
-SLES11:
-```
-zypper install -y curl openssl openssl-devel git wget gcc tar libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libxml2-devel pkg-config apache2 apache2-devel
-```
-	
-UBUNTU:
-```
-sudo apt-get update
-sudo apt-get install git apache2 curl openssl make wget tar gcc libssl-dev libxml2 libxml2-dev libxml-parser-perl pkg-config
-```
-
-For RHEL 6.6/7 and SLES 11/12:
 * Install Apache Http Server from [here.](https://github.com/linux-on-ibm-z/docs/wiki/Building-Apache-HTTP-Server)
-   
-#### Section 2: Build and install
+    
+* Other dependencies
+
+	RHEL7.1:
+	```
+	sudo yum install -y curl openssl openssl-devel git wget gcc tar libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel  
+
+	```
+	RHEL6.6:
+	```
+	sudo yum install -y curl openssl openssl-devel git wget gcc tar ibtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel  httpd-devel
+	```
+
+	SLES12:
+	```
+	sudo zypper install -y curl openssl openssl-devel git wget gcc tar libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libexpat-devel
+
+	```
+	
+	SLES11:
+	```
+	sudo zypper install -y curl openssl openssl-devel git wget gcc tar libtool autoconf make pcre pcre-devel libxml2 libxml2-devel libxml2-devel pkg-config apache2 apache2-devel
+
+	```
+
+### Section 2: Build and install
 1. Download, configure and install PHP with openssl
  
-	Steps for RHEL7.1 and SLES12
-	```
-	wget http://www.php.net/distributions/php-5.6.8.tar.gz 
-	tar xvzf php-5.6.8.tar.gz && cd php-5.6.8
-	./configure --prefix=/usr/local/php --with-apxs2=/usr/local/bin/apxs --with-config-file-path=/usr/local/php --with-mysql --with-openssl
-	make
-	make install
-	```
 	
-	Steps for RHEL6.6
-	```
-	wget http://www.php.net/distributions/php-5.6.8.tar.gz 
-	tar xvzf php-5.6.8.tar.gz && cd php-5.6.8
-	./configure --prefix=/usr/local/php --with-apxs2=/usr/sbin/apxs --with-config-file-path=/usr/local/php --with-mysql --with-openssl
-	make
-	make install
-	```
-	
-	Steps for SLES11
-	```
-	wget http://www.php.net/distributions/php-5.6.8.tar.gz 
-	tar xvzf php-5.6.8.tar.gz && cd php-5.6.8
-	./configure --prefix=/usr/local/php --with-apxs2=/usr/sbin/apxs2 	--with-config-file-path=/usr/local/php --with-mysql --with-openssl
-	make 
-	make install
-	```
-	
-	Steps for UBUNTU
 	```
 	cd /<source_root>/
 	wget http://www.php.net/distributions/php-5.6.8.tar.gz 
-	tar xvzf php-5.6.8.tar.gz
-	cd php-5.6.8
-	./configure --prefix=/usr/local/php --with-config-file-path=/usr/local/php --with-mysql --with-openssl
+	tar xvzf php-5.6.8.tar.gz && cd php-5.6.8
+	./configure --prefix=/usr/local/php --with-apxs2=/usr/local/apache2/bin/apxs --with-config-file-path=/usr/local/php --with-mysql --with-openssl
 	make
 	sudo make install
 	```
@@ -89,7 +59,7 @@ For RHEL 6.6/7 and SLES 11/12:
         cd /<source_root>/
         git clone https://github.com/zfcampus/zf-apigility-skeleton.git 
         cd zf-apigility-skeleton 
-        git checkout 1.3.1
+        git checkout 1.3.2
 
 4. Install composer
 
