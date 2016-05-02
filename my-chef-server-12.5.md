@@ -1,4 +1,4 @@
-The **Chef Server Omnibus** RPM can be built for Linux on z Systems running RHEL 7.1/6.6, SLES 12/11 or Ubuntu 16.04 by following these instructions.  Version 12.4.1 has been successfully built & tested this way.
+The **Chef Server Omnibus** RPM can be built for Linux on z Systems running RHEL 7.1/6.6, SLES 12/11 or Ubuntu 16.04 by following these instructions.  Version 12.5.0 has been successfully built & tested this way.
 
 _**General Notes:**_ 	
 _i) When following the steps below please use a super user / root. This isn't best practice (but the build process is much more stable as a super user) however this RPM could be built on a VM / Container so that root isn't exposed._  
@@ -150,7 +150,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
 
     ```shell
     cd $SRCRT/chef-server/
-    git checkout 12.4.1
+    git checkout 12.5.0
     cd omnibus
     vi Gemfile
     ```
@@ -240,7 +240,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
         override :ruby, version: "2.1.6"
         override :chef, version: "9a3e6e04f3bb39c2b2f5749719f0c21dd3f3f2ec"
         ```
-        _**Note:**  Remove the `:cacerts` version line by commenting it out if present, and change the `:ruby` version to be `2.1.6`_
+        _**Note:**  Remove the `:cacerts` version line, if present, by commenting it out, and change the `:ruby` version to be `2.1.6`_
     3. Update openresty.rb
     
         ```shell
@@ -264,7 +264,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
                         configure << '--with-lua51' 
                 end 
         ``` 
-        _**Note:** Comment out the 3 `asm` and `jit` modules as they are not supported, but you have to change the `--with-luajit` option to `--with-lua51` in the else block as the default for lua (if not specified) is now with jit which again is not supported._
+        _**Note:** Comment out the 3 `asm` and `jit` modules as they are not supported, also you have to change the `--with-luajit` option to `--with-lua51` in the else block as the default for lua (if not specified) is now with jit, which again is not supported._
 
     4. Update libossp-uuid.rb
     
