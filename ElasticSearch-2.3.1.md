@@ -16,7 +16,7 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
 
 1. RHEL7
     
-    	sudo yum install java-1.7.0-openjdk java-1.7.0-openjdk-devel.s390x tar wget unzip curl which
+    	sudo yum install java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x tar wget unzip curl which
         
 2. SLES12
   
@@ -36,6 +36,7 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
     MAVEN="/<source_root>/apache-maven-3.3.3/bin"
     export PATH=$PATH:$MAVEN
     export MAVEN_OPTS="-Xms1024m -Xmx1024m -XX:MaxPermSize=1024m"
+	export _JAVA_OPTIONS="-Xmx10g"  
     ```
 
 3. Increase the maximum number of files that are allowed to be opened on the system
@@ -73,50 +74,15 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
 	Elasticsearch uses randomized testing and hence many tests might fail unpredictably. This can be ignored. If the -DskipTests succeeds then build is successful.
 
 
-2.   Extract Elasticsearch tar file and install elastic-head plugin
+2.   Extract Elasticsearch tar file
 	
 	```
 	cd /<source_root>/elasticsearch-2.3.1/distribution/tar/target/releases
 	tar -xvf elasticsearch-2.3.1-SNAPSHOT.tar.gz
 	cd elasticsearch-2.3.1-SNAPSHOT
-	bin/plugin install mobz/elasticsearch-head
 	```
 
-3.  Create Elasticsearch data directory
+_**Note:**_  Click [here](https://www.elastic.co/downloads/elasticsearch) to know more about starting the Elasticsearch service.
 
-	```
-	cd /<source_root>/elasticsearch-2.3.1/distribution/tar/target/releases/elasticsearch-2.3.1-SNAPSHOT
-	mkdir data
-	```
-	
-4.  Edit `config/elasticsearch.yml` file and add following line
-	```
-	network.host: 0.0.0.0
-	```
-	
-5. Run Elasticsearch
-
-	```
-	bin/elasticsearch
-	```
-
-6. Test Elasticsearch (Optional)
-
-	```
-	curl -X GET http://localhost:9200/
-	```
-	 Output should be similar to
-	```
-	{
-  "name" : "Longshot",
-  "cluster_name" : "elasticsearch",
-  "version" : {
-    "number" : "2.3.1",
-    "build_hash" : "${buildNumber}",
-    "build_timestamp" : "2016-04-13T16:50:03Z",
-    "build_snapshot" : true,
-    "lucene_version" : "5.5.0"
-  },
-  "tagline" : "You Know, for Search"
-}
-	```
+#### References:
+https://www.elastic.co/downloads/elasticsearch
