@@ -1,10 +1,11 @@
 <!---PACKAGE:Elasticsearch--->
-<!---DISTRO:SLES 12:2.2.1--->
-<!---DISTRO:RHEL 7.1:2.2.1--->
+<!---DISTRO:SLES 12:2.3.1--->
+<!---DISTRO:RHEL 7.1:2.3.1--->
+<!---DISTRO:Ubuntu 16.04:2.3.1--->
 
 # Building Elasticsearch
 
-The instructions provided below specify the steps to build [Elasticsearch](https://www.elastic.co/products/elasticsearch) v2.3.1 on Linux on the IBM z Systems for RHEL 7 and SLES 12.
+The instructions provided below specify the steps to build [Elasticsearch](https://www.elastic.co/products/elasticsearch) v2.3.1 on Linux on the IBM z Systems for RHEL 7, SLES 12 and Ubuntu 16.04.
 
 ##### General Notes
       
@@ -22,9 +23,13 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
   
     	sudo zypper install java-1_7_0-openjdk java-1_7_0-openjdk-devel tar wget unzip curl which
 
+3. Ubuntu 16.04
+  
+    	sudo apt-get install tar wget unzip curl maven openjdk-8-jdk
+
 #### Download Maven and add it to the path 
 
-1. Download Maven
+1. Download Maven (Only for RHEL7 and SLES12)
 	```
     cd /<source_root>/
     wget http://archive.apache.org/dist/maven/maven-3/3.3.3/binaries/apache-maven-3.3.3-bin.tar.gz
@@ -32,12 +37,21 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
     ```
 	
 2. Set the Environment variables
-	```
-    MAVEN="/<source_root>/apache-maven-3.3.3/bin"
-    export PATH=$PATH:$MAVEN
-    export MAVEN_OPTS="-Xms1024m -Xmx1024m -XX:MaxPermSize=1024m"
-	export _JAVA_OPTIONS="-Xmx10g"  
-    ```
+   
+   a. On RHEL7 and SLES12
+
+	 ```
+         MAVEN="/<source_root>/apache-maven-3.3.3/bin"
+         export PATH=$PATH:$MAVEN
+         export MAVEN_OPTS="-Xms1024m -Xmx1024m -XX:MaxPermSize=1024m"
+         export _JAVA_OPTIONS="-Xmx10g"  
+       ```
+   b. On Ubuntu 16.04
+
+       ```
+         export _JAVA_OPTIONS="-Xmx10g"  
+       ``` 
+
 
 3. Increase the maximum number of files that are allowed to be opened on the system
    "ulimit -n" should be greater than 32k or 64k. 32k and 64k are the suggested sizes.
