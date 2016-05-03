@@ -27,6 +27,7 @@ _iii) For convenience `vi` has been used in the instructions below when editing 
     ```
    On Ubuntu 16.04
     ```shell
+	sudo apt-get update
     sudo apt-get install git make gcc tar g++ patch libreadline6 libreadline6-dev bzip2 openjdk-8-jdk wget libxml2-dev curl libssl-dev bison flex ruby libyaml-dev libffi-dev zlib1g-dev libncurses5-dev ruby-dev 
     ```
     You may already have some of these packages installed - install any that are missing if needed.  
@@ -118,7 +119,10 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     cd $SRCRT
     git clone --depth 100 https://github.com/chef/omnibus-software
     git clone https://github.com/chef/chef-server
-    git clone --depth 100 https://github.com/chef/omnibus
+    git clone https://github.com/chef/omnibus
+    cd omnibus
+    git checkout v5.2.0
+    cd ..
     ```
     _**Note:** The `--depth 100` flag is used to reduce the amount downloaded, in the future this might mean that specific checkouts won't work (as the total number of commits has moved on), in that case either increase the value or omit the tag_  
 
@@ -180,13 +184,15 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     Make sure that `gem install dep-selector-libgecode -v '1.0.2'` succeeds before bundling."
     Follow the steps mentioned below:_
     
-    Manually install gecode (for RHEL7 only):
+    Manually install gecode (for RHEL7/Ubuntu only):
     ```shell
+    apt-get install libqtcore4  libqt4-dev qt4-qmake
     wget http://www.gecode.org/download/gecode-3.7.3.tar.gz /
     tar -xvf gecode-3.7.3.tar.gz
     cd gecode-3.7.3
     ./configure && make && make install
     USE_SYSTEM_GECODE=1 gem install dep-selector-libgecode
+    export USE_SYSTEM_GECODE=1
     ```
 
     _iii) If you get the following error "An error occurred while installing rack (1.6.4), and Bundler cannot continue.
@@ -242,16 +248,24 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
         cp ../../omnibus-software/config/software/openresty.rb config/software/.
         vi config/software/openresty.rb
         ```
-        Copy the default `openresty.rb` file in order to be able to make the changes otherwise the build process will download a fresh copy.
+        Copy the default `openresty.rb` file in order to be able to make the changes otherwise the build process will download a fresh copy. 2 changes are required to be done in the file as mentioned below.
         ```ruby
             # Options inspired by the OpenResty Cookbook
             #'--with-md5-asm',
             #'--with-sha1-asm',
-            #'--with-pcre-jit',
-            '--with-lua51',
-            '--without-http_ssi_module',
+            #'--with-pcre-jit'
+            '--without-http_ssi_module'
         ```
-        _**Note:** Comment out the 3 `asm` and `jit` modules as they are not supported, but you have to change the `--with-luajit` option to `--with-lua51` as the default for lua (if not specified) is now with jit which again is not supported._
+
+        ```
+            if ppc64? || ppc64le? 
+                        configure << '--with-lua51' 
+                else 
+                        configure << '--with-lua51' 
+                end 
+        ``` 
+        _**Note:** Comment out the 3 `asm` and `jit` modules as they are not supported, but you have to change the `--with-luajit` option to `--with-lua51` in the else block as the default for lua (if not specified) is now with jit which again is not supported._
+
     4. Update libossp-uuid.rb
     
         ```shell
@@ -265,10 +279,13 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
         ```
         _**Note:** The `md5` checksum should not change as it is the same file just from a different location_
     5. Update server-jre.rb
-    
+   
         ```shell
         cd $SRCRT/chef-server/omnibus/
         cp ../../omnibus-software/config/software/server-jre.rb config/software/.
+        ```
+      With IBM JDK :
+       ```shell
         rpm -qa | grep java | xargs rpm -ql | grep "\/java$" | grep jre | sed "s#jre/bin/java##"
         vi config/software/server-jre.rb
         ```
@@ -293,7 +310,33 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
             sync  "#{project_dir}/", "#{install_dir}/embedded/jre"
         end
         ```
-        _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platform) and `<path_above>` is the path returned by the `rpm -qa...` command run earlier. This file would have other version entries which can be removed to match the file format mentioned above._
+_**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platform) and `<path_above>` is the path returned by the `rpm -qa...` command run earlier._
+
+     On Ubuntu:
+        ```shell
+         vi config/software/server-jre.rb
+        ```
+     Update openjdk path:
+        ```ruby
+        name "server-jre"
+        default_version "1.8.0"
+        raise "Server-jre can only be installed on x86_64 systems." unless _64_bit?
+        
+        whitelist_file "jre/bin/javaws"
+        whitelist_file "jre/bin/policytool"
+        whitelist_file "jre/lib"
+        whitelist_file "jre/plugin"
+        whitelist_file "jre/bin/appletviewer"
+        
+        version "1.8.0" do
+            source path: "/usr/lib/jvm/java-8-openjdk-s390x/"
+        end
+        
+        build do
+            mkdir "#{install_dir}/embedded/jre"
+            sync  "#{project_dir}/", "#{install_dir}/embedded/jre"
+        end
+        ```
     6. Update sqitch.rb
     
         ```shell
@@ -402,7 +445,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
 			  sync "#{project_dir}/_build/#{profile_name}/rel/mover/", "#{install_dir}/embedded/service/opscode-chef-mover/"
         ```
         _**Note:** We don't directly edit the `rebar.config` file as it is updated each time the build is run, but simply remove the `hipe` dependency at build time with the two additional `command` lines above the make statement_
-    11. Update opscode-solr4.rb
+    11. Update opscode-solr4.rb (Only for IBM Java)
     
         ```shell
         cd $SRCRT/chef-server/omnibus/
@@ -433,6 +476,20 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
         #  end
         ```
         _**Note:** Comment out the whole if statement for version == "5.9"_
+        
+        On Ubuntu:
+          
+         check the gcc version installed, if it is 5.x.x, apply the patch below:
+        ```ruby
+           if version == "5.9"
+          #    Update config.guess to support platforms made after 2010 (like aarch64)
+          #    patch source: "config_guess_2015-09-24.patch", plevel: 0
+          #
+          #    Patch to add support for GCC 5, doesn't break previous versions
+               patch source: "ncurses-5.9-gcc-5.patch", plevel: 1
+           end
+        ```  
+
     13. Update health_check.rb
     
         ```shell
@@ -523,25 +580,15 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
         #-----BEGIN CERTIFICATE-----
         ```
         _**Note:** These VERISIGN certificates are only added back in to access S3 cached items, which we can't use anyway (they were removed from the certificate package for security reasons)_
-    15. Update chef.rb to handle net-ssh version conflict
     
-        Similarly to the Ohai issue seen earlier we have to ensure the correct version of the gem is loaded, this is complicated by what appears to be an odd bug in bundler than prevents it resolving it automatically.
+    15. Update chef.rb 
+    
         ```shell
         cd $SRCRT/chef-server/omnibus/
         cp ../../omnibus-software/config/software/chef.rb config/software/.
-        vi config/software/chef.rb
         ```
-        Update the file to have **four** entries in it:
-        ```ruby
-        # install the whole bundle first
-        command "sed -i '/source/a gem \"net-ssh\", \"~> 2.6\"' Gemfile", env: env
-        command "sed -i '/source/a gem \"net-ssh\", \"~> 2.6\"' Gemfile", env: env
-        command "sed -i '/source/a gem \"net-ssh\", \"~> 2.6\"' Gemfile", env: env
-        command "sed -i '/source/a gem \"net-ssh\", \"~> 2.6\"' Gemfile", env: env
-        bundle "install --without server docgen", env: env
-        #bundle "install --without #{excluded_groups.join(' ')}", env: env
-        ```
-        _**Note:** Four (yes, really) additional `command...` lines are necessary as otherwise bundler does not handle the `~> 2.6` requirement before the conflicting requirement otherwise (this appears to be an issue in bundler dependency resolution order)_
+        Just copy the file to the required folder.
+
     16. Update libffi.rb (SLES 64bit **only**)
 
         ```shell
@@ -639,8 +686,39 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
 				  sqerl]},
 		{mod, {oc_chef_authz_app, []}}
         ```
-     
-10. Install or stub fakeroot and build Chef Server Omnibus
+       
+    21. On Ubuntu with gcc version 5.x:
+        Building chef server on ubuntu with gcc version 5.x requires an option '-fwrapv' to be added for few modules. 
+
+         a. Update opscode-chef-mover.rb 
+        ```shell
+         cd $SRCRT/chef-server/omnibus/
+         vi config/software/opscode-chef-mover.rb
+        ```
+ 
+        ```ruby
+          build do
+          env = with_standard_compiler_flags(with_embedded_path)
+          env['CPPFLAGS'] << " -fwrapv "
+          command "cat relx.config | grep -v hipe > relx.config.mod", env: env
+        ```
+
+        b.oc_erchef.rb 
+        
+        ```shell
+         cd $SRCRT/chef-server/omnibus/
+         vi config/software/oc_erchef.rb
+        ```
+      
+        ```ruby
+          build do
+          env = with_standard_compiler_flags(with_embedded_path)
+          env['CPPFLAGS'] << " -fwrapv "
+          env['USE_SYSTEM_GECODE'] = "1"
+        ```
+ 
+
+10 .Install or stub fakeroot and build Chef Server Omnibus
 
     You may already have fakeroot available on your system, but if not (and as we are building as root) you can use the following to temporarily stub fakeroot:
     ```shell
@@ -704,3 +782,17 @@ c_src/double-conversion/utils.h:195: error: assuming signed overflow does not oc
     ```
     _**Note:** Where `<chef_rpm_name>` is the response from the `rpm -qa | gre..` line  (alternately you can use `rpm -qa | grep chef | xargs rpm -e` but be careful as this will uninstall anything containing chef). Finally after uninstalling check the `/opt/opscode` directory as some items may be left behind._
 
+   On Ubuntu: 
+
+    Install and test using:
+    ```shell
+    dpkg -i <name_of_chef_pkg>
+    chef-server-ctl reconfigure
+    chef-server-ctl test
+    ```
+    Uninstall as:
+    ```shell
+    chef-server-ctl cleanse
+    dpkg -l | grep 'chef'
+    dpkg --purge <name_of_chef_pkg>
+    ```
