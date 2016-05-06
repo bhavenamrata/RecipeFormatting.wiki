@@ -1,11 +1,11 @@
 <!---PACKAGE:Elasticsearch--->
 <!---DISTRO:SLES 12:2.3.1--->
 <!---DISTRO:RHEL 7.1:2.3.1--->
-<!---DISTRO:Ubuntu 16.04:2.3.1--->
+<!---DISTRO:Ubuntu 16.04:2.3.2--->
 
 # Building Elasticsearch
 
-The instructions provided below specify the steps to build [Elasticsearch](https://www.elastic.co/products/elasticsearch) v2.3.1 on Linux on the IBM z Systems for RHEL 7, SLES 12 and Ubuntu 16.04.
+The instructions provided below specify the steps to build [Elasticsearch](https://www.elastic.co/products/elasticsearch) v2.3.2 on Linux on the IBM z Systems for RHEL 7, SLES 12 and Ubuntu 16.04.
 
 ##### General Notes
       
@@ -44,12 +44,12 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
          MAVEN="/<source_root>/apache-maven-3.3.3/bin"
          export PATH=$PATH:$MAVEN
          export MAVEN_OPTS="-Xms1024m -Xmx1024m -XX:MaxPermSize=1024m"
-         export _JAVA_OPTIONS="-Xmx10g"  
+         export _JAVA_OPTIONS="-Xmx5g"  
        ```
    b. On Ubuntu 16.04
 
        ```
-         export _JAVA_OPTIONS="-Xmx10g"  
+         export _JAVA_OPTIONS="-Xmx5g"  
        ``` 
 
 
@@ -73,27 +73,41 @@ ii) A directory `/<source_root>/` will be referred to in these instructions, thi
 
 	```
     cd /<source_root>/
-    wget https://github.com/elastic/elasticsearch/archive/v2.3.1.zip
-    unzip v2.3.1.zip
-    cd elasticsearch-2.3.1
+    wget https://github.com/elastic/elasticsearch/archive/v2.3.2.zip
+    unzip v2.3.2.zip
+    cd elasticsearch-2.3.2
     ```
 	
 #### Build the package
 
-1. To build the package without the tests
+1. Run following commands to build the package 
+
+     a. without the tests
 	
 	```
 	mvn clean package -DskipTests
 	```	
-	Elasticsearch uses randomized testing and hence many tests might fail unpredictably. This can be ignored. If the -DskipTests succeeds then build is successful.
+   b. with local tests
+  
+       ```
+	mvn clean package -Des.node.mode=local
+	```	
+
+   c. with network tests
+  
+       ```
+	mvn clean package -Des.node.mode=network
+	```	
+
+	_**Note:**_ Elasticsearch uses randomized testing and hence many tests might fail unpredictably. If the -DskipTests succeeds then build is successful.
 
 
 2.   Extract Elasticsearch tar file
 	
 	```
-	cd /<source_root>/elasticsearch-2.3.1/distribution/tar/target/releases
-	tar -xvf elasticsearch-2.3.1-SNAPSHOT.tar.gz
-	cd elasticsearch-2.3.1-SNAPSHOT
+	cd /<source_root>/elasticsearch-2.3.2/distribution/tar/target/releases
+	tar -xvf elasticsearch-2.3.2-SNAPSHOT.tar.gz
+	cd elasticsearch-2.3.2-SNAPSHOT
 	```
 
 _**Note:**_  Click [here](https://www.elastic.co/downloads/elasticsearch) to know more about starting the Elasticsearch service.
