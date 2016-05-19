@@ -15,15 +15,15 @@ _iii) For convenience `vi` has been used in the instructions below when editing 
     ```
     On RHEL 6.6 systems:
     ```shell
-    yum install git make gcc gcc-c++ bison flex openssl-devel libyaml-devel libffi-devel readline-devel zlib-devel ncurses-devel gcc make wget tar patch bzip2 java-1.7.1-ibm-devel which libxml2-devel curl rpm-build
+    yum install git gcc gcc-c++ bison flex openssl-devel libyaml-devel libffi-devel readline-devel zlib-devel ncurses-devel make wget tar patch bzip2 java-1.7.1-ibm-devel which libxml2-devel curl rpm-build
     ```
     On SLES 12 systems
     ```shell
-    zypper install git make gcc tar gcc-c++ patch readline-devel bzip2 tar java-1_7_1-ibm-devel which wget libxml2-devel curl timezone rpm-build libopenssl-devel bison flex libyaml-devel libffi48-devel zlib-devel ncurses-devel
+    zypper install git make gcc tar gcc-c++ patch readline-devel bzip2 java-1_7_1-ibm-devel which wget libxml2-devel curl timezone rpm-build libopenssl-devel bison flex libyaml-devel libffi48-devel zlib-devel ncurses-devel
     ```
     On SLES 11 systems
     ```shell
-    zypper install git make gcc47 tar gcc47-c++ bison flex libopenssl-devel libyaml-devel libffi-devel readline-devel zlib-devel ncurses-devel make wget tar autoconf patch bzip2 java-1_7_0-ibm libxml2-devel curl timezone
+    zypper install git make gcc47 tar gcc47-c++ bison flex libopenssl-devel libyaml-devel libffi-devel readline-devel zlib-devel ncurses-devel wget autoconf patch bzip2 java-1_7_0-ibm libxml2-devel curl timezone
     ```
    On Ubuntu 16.04
     ```shell
@@ -33,42 +33,56 @@ _iii) For convenience `vi` has been used in the instructions below when editing 
     You may already have some of these packages installed - install any that are missing if needed.  
     _**Note:** The `tcl-devel`, `tk-devel` and `gdbm-devel` packages should NOT be installed (otherwise the Ruby build process will incorporate them and Chef Server Omnibus may fail with a healthcheck dependency error later)_
 
-2. Install other build dependency (Only for RHEL6): **git >= 1.8.5**  
-_Git version 1.8.5 or later is required to build this version of Chef-Server. Update git version >= 1.8.5 by building it from source._
+2. Install other build dependency 
+  
+  a. Only for **RHEL6** : **git >= 1.8.5**  
+      _Git version 1.8.5 or later is required to build this version of Chef-Server. Update git version >= 1.8.5 by  building it from source._
 
-  1. _[Optional]_ Check the version of any existing git executable.
-    ```
-  which git
-  $(which git) --version
-```   
-_**Note:** If above command gives git version lesser than 1.8.5, then follow below steps_  
+   1. _[Optional]_ Check the version of any existing git executable.
+        ```
+           which git
+           $(which git) --version
+        ```   
+        _**Note:** If above command gives git version lesser than 1.8.5, then follow below steps_  
 
-  2. Install build dependencies for git
-    ```
-  sudo yum install -y asciidoc-8.6.8-5.el7.noarch openssl-devel curl-devel expat-devel perl-ExtUtils-MakeMaker gettext-devel tar
-```  
+   2. Install build dependencies for git
+        ```
+           sudo yum install -y asciidoc-8.6.8-5.el7.noarch openssl-devel curl-devel expat-devel perl-ExtUtils-MakeMaker gettext-devel tar
+        ```  
 
-  3. Download the git source code
-    ```
-  cd /<source_root>/
-  git clone https://github.com/git/git.git
-  cd /<source_root>/git/
-  git checkout v1.8.5
-```
+   3. Download the git source code
+        ```
+           cd /<source_root>/
+           git clone https://github.com/git/git.git
+           cd /<source_root>/git/
+           git checkout v1.8.5
+        ```  
 
-  4. Build and Install git
-    ```
-  make prefix=<build-location> && sudo make prefix=<build-location> install 
-```
+   4. Build and Install git
+        ```
+           make prefix=<build-location> && sudo make prefix=<build-location> install 
+        ```  
 
-  5. Export git binary path to PATH environment variable
-    ```
-	export PATH=<build-location>/bin:$PATH  
-    ```
+   5. Export git binary path to PATH environment variable
+        ```
+	   export PATH=<build-location>/bin:$PATH  
+        ```
 	
-3. Correct the gcc linking for SLES 11 **only**
+  b. Only for **SLES11** : **openSSL >= 1.0.1** 
+        
+   ```
+      cd /<source_root>/  
+      git clone https://github.com/openssl/openssl.git  
+      cd openssl  
+      git checkout OpenSSL_1_0_1t  
+      ./config --prefix=/usr --openssldir=/usr/local/openssl shared  
+      make  
+      sudo make install
+   ```  
 
-    ```shell
+3. Correct the gcc linking for SLES 11 with gcc 4.3 **only**
+
+      ```shell
     ln -s /usr/bin/cpp-4.7 /usr/bin/cpp
     ln -s /usr/bin/g++-4.7 /usr/bin/g++
     ln -s /usr/bin/gcc-4.7 /usr/bin/gcc
@@ -84,9 +98,13 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
 
     **WARNING:** Do not perform the Ruby install dependencies step as that specifies the tcl / tk / gdbm libraries. The dependencies above cover the Ruby build process. If you already have tcl-devel, tk-devel or gdbm-devel installed you'll need to remove them for the duration of this build.
     
-    The Ruby version available on the RHEL 6.6 and SLES 11 package repositories is too low level and the Ruby version available on SLES 12 has some configuration issues so build and install Ruby yourself following the instructions [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Ruby).
+    *For RHEL6.6 and SLES12:*  
+    The Ruby version available on the RHEL 6.6 package repositories is too low level and the Ruby version available on SLES 12 has some configuration issues so build and install Ruby yourself following the instructions [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Ruby).
 
-    _**Note:** While installing Ruby on **RHEL6** and **SLES11** **GCC 6.0.0**  was installed, make sure while performing the below steps **GCC 6.0.0** version **should not** be used. It causes some compilation error for ncurses._
+    *For SLES11:*  
+    The Ruby version available on the SLES 11 package repositories is too low and the ruby version from above link gives some build issues for SLES 11. Hence build Ruby version 2.2.5 by using the above [link](https://github.com/linux-on-ibm-z/docs/wiki/Building-Ruby) as reference for SLES11.
+
+    _**Note:** While installing Ruby on **RHEL6** and **SLES11** if **GCC 6.0.0**  was installed, make sure while performing the below steps **GCC 6.0.0** version **should not** be used. It causes some compilation error for ncurses._
     
     Once you have completed the Ruby installation continue to follow the process below
 5. Correct the gem environment and install bundler
@@ -126,11 +144,11 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     ```
     _**Note:** The `--depth 100` flag is used to reduce the amount downloaded, in the future this might mean that specific checkouts won't work (as the total number of commits has moved on), in that case either increase the value or omit the tag_  
 
-    **Only** the SLES and Ubuntu platforms require modification.
+    Only the **SLES** and **Ubuntu** platforms require modification.
     ```shell
     vi omnibus/lib/omnibus/packager.rb
     ```
-    Add update the packaging list to understand SLES platforms as follows:
+    Update the packaging list to understand SLES/Ubuntu platforms as follows:
     ```ruby
     PLATFORM_PACKAGER_MAP = {
       'debian'   => DEB,
@@ -154,7 +172,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     cd omnibus
     vi Gemfile
     ```
-    Update the Gemfile to add a couple of missing Gems and point omnibus to the git repo downloaded earlier. Point the omnibus-software to the 'opscode/omnibus-software'
+    a. Update the Gemfile to add a couple of missing Gems and point omnibus to the git repo downloaded earlier. 
     ```ruby
     gem 'omnibus', path: '/<source_root>/omnibus'
     gem 'omnibus-software', github: 'opscode/omnibus-software'
@@ -162,16 +180,16 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     gem 'json'
     gem 'json_pure'
     ```
-    _**Note:** Add the `json` and `json_pure` gems on all platforms, change the `gem 'omnibus'` line._  
+    _**Note:** Add the `json` and `json_pure` gems on all platforms, change the `gem 'omnibus'` line. Also point the omnibus-software to the 'opscode/omnibus-software'._  
     
-    Install following missing Gems only for **RHEL** 
+    b. Install following missing Gems only for **RHEL** 
     ```shell
     gem install mixlib-shellout
     gem install chef-sugar
     gem install ohai
     gem install aws-sdk
     ```
-    Finally install the build time Gems
+9. Finally install the build time Gems and configure git with an email.
     ```shell
     bundle install --binstubs
     git config --global user.email "you@example.com"
@@ -184,7 +202,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     Make sure that `gem install dep-selector-libgecode -v '1.0.2'` succeeds before bundling."
     Follow the steps mentioned below:_
     
-    Manually install gecode (for RHEL7/Ubuntu only):
+    _Manually install gecode (for RHEL7/Ubuntu only):_
     ```shell
     apt-get install libqtcore4  libqt4-dev qt4-qmake
     wget http://www.gecode.org/download/gecode-3.7.3.tar.gz /
@@ -198,11 +216,11 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
     _iii) If you get the following error "An error occurred while installing rack (1.6.4), and Bundler cannot continue.
     Make sure that `gem install rack -v '1.6.4'` succeeds before bundling."._
 
-    Install the gem manually as mentioned below (for SLES11 only):
-    ```shell
-    gem install rack
-    ```
-9. Update a number of different files
+    _Install the gem manually as mentioned below (for SLES11 only):_
+     ```shell
+     gem install rack
+     ```
+10. Update a number of different files
 
     1. Update omnibus.rb
     
@@ -223,7 +241,7 @@ _**Note:** If above command gives git version lesser than 1.8.5, then follow bel
         s3_secret_key  ENV['AWS_SECRET_ACCESS_KEY']
         s3_bucket      'opscode-omnibus-cache'
         ```
-        _**Note:** Uncomment (remove the `#`) from the `# use_git_caching false` line to disable git caching and set `false` for `use_s3_caching`._
+        _**Note:** set `false` for `use_s3_caching`._
     2. Update chef-server.rb
     
         ```shell
@@ -451,7 +469,7 @@ _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platf
         cd $SRCRT/chef-server/omnibus/
         vi files/private-chef-cookbooks/private-chef/recipes/opscode-solr4.rb
         ```
-        Apache Solr is relies on a non-standard option `-Xloggc` which doesn't exist on IBM's JDK, however there is an equivalent `-Xverbosegclog` so we replace it as below:
+        Apache Solr relies on a non-standard option `-Xloggc` which doesn't exist on IBM's JDK, however there is an equivalent `-Xverbosegclog` so we replace it as below:
         ```ruby
         # Enable GC Logging (very useful for debugging issues)
         node.default['private_chef']['opscode-solr4']['command'] << " -Xverbosegclog:#{File.join(solr_log_dir, "gclog.log")} -verbose:gc -XX:+PrintHeapAtGC -XX:+PrintGCTimeStamps -XX:+PrintGCDetails -XX:+PrintGCApplicationStoppedTime -XX:+PrintGCApplicationConcurrentTime -XX:+PrintTenuringDistribution"
@@ -587,7 +605,7 @@ _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platf
         cd $SRCRT/chef-server/omnibus/
         cp ../../omnibus-software/config/software/chef.rb config/software/.
         ```
-        Just copy the file to the required folder.
+        Only copy the file to the required folder, No modifications needed.
 
     16. Update libffi.rb (SLES 64bit **only**)
 
@@ -635,7 +653,7 @@ _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platf
         {cf, ".*",
          {git, "https://github.com/project-fifo/cf", {tag, "0.1.2"}}},
         ```
-        _**Note:** Again we changed `branch` to be `tag` and `master` to be `v0.16.1` but we also added the `{cf,...` lines_
+        _**Note:** Again we changed `branch` to be `tag` and `master` to be `v0.16.1` and also added the `{cf,...` lines_
         ```shell
         vi ../src/oc_erchef/rebar.lock
         ```
@@ -700,7 +718,7 @@ _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platf
           build do
           env = with_standard_compiler_flags(with_embedded_path)
           env['CPPFLAGS'] << " -fwrapv "
-          command "cat relx.config | grep -v hipe > relx.config.mod", env: env
+          command "cat rebar.config | grep -v hipe > rebar.config.mod", env: env
         ```
 
         b.oc_erchef.rb 
@@ -718,7 +736,7 @@ _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platf
         ```
  
 
-10 .Install or stub fakeroot and build Chef Server Omnibus
+11 .Install or stub fakeroot and build Chef Server Omnibus
 
     You may already have fakeroot available on your system, but if not (and as we are building as root) you can use the following to temporarily stub fakeroot:
     ```shell
@@ -736,23 +754,34 @@ _**Note:** Where `<x>` is the version of java (1.7.1 or 1.7.0 depending on platf
     bin/omnibus build chef-server
     ```
 
-    _**Note:**  If you get the following error "===> cc1plus: warnings being treated as errors
-c_src/double-conversion/utils.h: In function 'void double_conversion::CutToMaxSignificantDigits(double_conversion::Vector<const char>, int, char*, int*)':
-c_src/double-conversion/utils.h:195: error: assuming signed overflow does not occur when assuming that (X - c) >= X is always false"_
+    _**Note:**_  
 
-    Add the following statement to the config files of the failed modules (for e.g. oc_erchef, opscode_chef-mover etc.) and start the build process again and it should build the second time.
+    _i) Occasionally during the download phase there will be errors similar to `===> ...net_fetcher.rb:180:in 'each': comparison of NilClass with 861 failed (ArgumentError)...`, if you see these, start the build process again and it should download the second time._  
+
+    _ii) If you get the following error `===> cc1plus: warnings being treated as errors
+c_src/double-conversion/utils.h: In function 'void double_conversion::CutToMaxSignificantDigits(double_conversion::Vector<const char>, int, char*, int*)':
+c_src/double-conversion/utils.h:195: error: assuming signed overflow does not occur when assuming that (X - c) >= X is always false`, then_
+
+    _Add the following statement to the config files of the failed modules (for e.g. oc_bifrost, oc_erchef, opscode-chef-mover etc.) and start the build process again and it should build the second time._
     ```shell
     cd $SRCRT/chef-server/omnibus/config/software
     vi oc_erchef.rb
     ```
-    Add the below line to the file.
+    _Add the below line to the file._
     ```shell
     env['CPPFLAGS'] << " -fno-strict-overflow "
     ```
- 
-    _**Note:** Occasionally during the download phase there will be errors similar to `...net_fetcher.rb:180:in 'each': comparison of NilClass with 861 failed (ArgumentError)...`, if you see these, start the build process again and it should download the second time._  
+
+    _iii) If you get the following error `===> /usr/local/lib/ruby/2.2.0/net/http.rb:923:in `connect': SSL_connect returned=1 errno=0 state=error: certificate verify failed (OpenSSL::SSL::SSLError)`, then_
+      
+      _Download the following certificate, set environment variable and rerun the build:_
+     ```shell
+     cd /<source_root>/
+     wget http://curl.haxx.se/ca/cacert.pem --no-check-certificate
+     export SSL_CERT_FILE=/<source_root>/cacert.pem
+     ```
     
-    Once this completes your built RPM will be in the `pkg` subdirectory.  
+    **Once this completes your built RPM will be in the `pkg` subdirectory.**  
     
     If you wanted to clean your build process and start again you can do some of the following:
     ```shell
@@ -765,7 +794,7 @@ c_src/double-conversion/utils.h:195: error: assuming signed overflow does not oc
     rm -rf /var/cache/omnibus/cache/git_cache/
     ```
     Which will cause the build process to rebuild everything even if nothing has changed.
-11. **Optionally** Install and test the resulting RPM
+12. **Optionally** Install and test the resulting RPM
 
     First you will need to move the RPM to the destination machine - if you intend to install the RPM on the machine that also built it, please be aware that part of the build tree sits in the same location that it will install to and the results will be unpredictable
     ```shell
