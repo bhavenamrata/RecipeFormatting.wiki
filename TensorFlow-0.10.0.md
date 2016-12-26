@@ -1,0 +1,289 @@
+# Building TensorFlow
+
+The instructions provided below specify the steps to build TensorFlow version 0.10.0 on IBM z Systems for 
+RHEL 7.1/7.2, SLES 12-SP1 and Ubuntu 16.04.  
+
+
+### _**General Notes:**_  
+* _When following the steps below please use a standard permission user unless otherwise specified._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+* _For convenience `vi` has been used in the instructions below when editing files, replace with your desired editing program if required_.
+
+
+##Step 1: Building and Installing TensorFlow v0.10.0
+ 
+####1.1) Install the dependencies
+
+  * RHEL 7.1/7.2
+  ```shell
+   sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ gcc-devel.s390 binutils-devel bzip2 which java-1.8.0-openjdk-devel.s390x automake autoconf libtool zlib  pkgconfig libstdc++-static.s390x zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
+sudo easy_install pip
+sudo pip install wheel mock
+  ```
+
+  * SLES 12-SP1
+  ```shell
+   sudo zypper install -y wget tar make flex zip unzip git vim gcc gcc-c++ gcc-devel.s390 binutils-devel bzip2 glibc-devel glibc* makeinfo libstdc++  zlib-devel curl which java-1_8_0-openjdk-devel automake autoconf libtool zlib  pkg-config python-setuptools python-devel swig numpy libcurl-devel python-numpy-devel
+sudo easy_install pip
+sudo pip install wheel mock scipy
+  ```
+
+  * Ubuntu 16.04
+  ```shell
+  sudo apt-get install -y pkg-config zip g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl    maven openjdk-8-jdk python-pip python-virtualenv python-numpy swig python-dev libcurl3-dev python-mock python-scipy bzip2 glibc* libstdc++
+sudo easy_install pip
+sudo pip install wheel
+
+  ```
+
+####1.2)  Build GCC 5.4.0 ( For RHEL and SLES only)
+  
+* Download and extract gcc
+		
+  ```shell
+  cd /<source_root>/
+  wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-5.4.0/gcc-5.4.0.tar.gz
+  tar xzf gcc-5.4.0.tar.gz
+  cd gcc-5.4.0/
+  ./contrib/download_prerequisites
+  ```
+* Create a build directory and configure gcc to build
+
+  ```shell
+  cd /<source_root>/
+  mkdir gccbuild
+  cd gccbuild/  
+  ```
+
+ * RHEL 7.1/7.2
+ ```shell
+ ../gcc-5.4.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
+  ```
+
+ * SLES 12-SP1
+ ```shell
+../gcc-5.4.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap
+  ```
+ 
+ _**Note:** You can change the `-prefix="/opt/gcc"` directory to be a different installation location if you prefer, however please note the path entry will need changing later_
+
+* Build and install gcc
+
+  ```shell
+  make
+  sudo make install
+  ```
+* Update the path to match the new gcc version
+
+  ```shell
+  export PATH=/opt/gcc/bin:$PATH
+  ```
+ _**Note:** If you changed the directory in `configure`, ensure it matches above._
+
+####1.3)  Build Protobuf
+
+* Download source code of Protobuf
+
+  ```shell
+  cd /<source_root>/
+  git clone https://github.com/google/protobuf.git
+  cd protobuf
+  git checkout v3.0.0-beta-2
+  ```
+
+* Build Protobuf and create static library 
+
+  ```shell
+  ./autogen.sh
+  LDFLAGS="-static" ./configure && \
+  sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile 
+  make
+  sudo make install 
+  export LD_LIBRARY_PATH=/usr/local/lib
+  sudo ldconfig
+  cd java
+  mvn package
+  ```
+ 
+####1.4)  Build Protobuf Java Lite
+
+* Download source code of Protobuf Java Lite
+
+  ```shell
+  cd /<source_root>/
+  git clone https://github.com/google/protobuf
+  cd protobuf
+  git checkout v3.0.0-javalite
+  ```
+ 
+* Configure and build 
+
+ ```shell
+  ./autogen.sh
+  LDFLAGS="-static" ./configure && \
+  sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile 
+  sudo make
+  sudo cp src/protoc-gen-javalite /usr/local/bin/
+  ```
+
+####1.5)  Build gRPC-java
+
+* Download gRPC-java
+		
+  ```shell
+  cd /<source_root>/
+  git clone https://github.com/linux-on-ibm-z/grpc-java
+  cd grpc-java
+  git checkout v0.15.0
+  ```
+* Build gRPC-java
+
+  ```shell
+  sudo ./gradlew build -Pprotoc=/usr/local/bin/protoc -Pprotoc-gen-javalite=/usr/local/bin/protoc-gen-javalite -x grpc-interop-testing:test -x grpc-netty:test -x grpc-protobuf:test -x grpc-protobuf-nano:test -x grpc-okhttp:test 
+  ```
+
+####1.6)  Build Bazel
+
+* Download Bazel 
+  ```shell
+   cd /<source_root>/
+   git clone https://github.com/linux-on-ibm-z/bazel
+   cd bazel
+   git checkout 0.3.2-s390x   
+  ```
+
+* Copy required files to Bazel source code
+		
+  ```shell
+  cp /<source_root>/protobuf/src/protoc /<source_root>/bazel/third_party/protobuf/protoc-linux-s390x_64.exe
+  cp /<source_root>/protobuf/java/target/protobuf-java-3.0.0-beta-2.jar /<source_root>/bazel/third_party/protobuf/protobuf-java-3.0.0-beta-2.jar
+  cp /<source_root>/grpc_java/grpc-java/compiler/build/artifacts/java_plugin/protoc-gen-grpc-java.exe /<source_root>/bazel/third_party/grpc/protoc-gen-grpc-java-0.15.0-linux-s390x_64.exe
+  ```
+* Build Bazel
+
+  ```shell
+  ./compile.sh 
+  export PATH=$PATH:/root/bazel/output/
+  ```
+
+####1.7)  Build TensorFlow
+
+* Download TensorFlow
+  ```shell
+  cd /<source_root>/
+  git clone https://github.com/linux-on-ibm-z/tensorflow
+  cd tensorflow
+  git checkout v0.10.0
+  ```
+
+* Configure and build TensorFlow
+  ```shell
+  ./configure
+  bazel build -c opt //tensorflow/tools/pip_package:build_pip_package
+   ```
+
+ _**Note:** While building TensorFlow, if build fails with below errors, apply respective fixes:_
+
+ * Error: Unknown target CPU while building BoringSSL module, add s390x support in `</source_root>/tensorflow/bazel-tensorflow/external/boringssl_git/src/include/openssl/base.h`  
+        ```diff   
+        
+        +	#elif defined(__s390x__)
+        +	#define OPENSSL_64_BIT
+         	#else
+         	#error "Unknown target CPU"
+            #endif
+        ```
+           
+ * Error: undefined references to the following four functions during linking:  
+           `NoBarrier_AtomicIncrement  `  
+           `NoBarrier_Store  `  
+           `NoBarrier_AtomicExchange  `  
+           `NoBarrier_Load  `    
+   Modify file `</source_root>/tensorflow/bazel-tensorflow/external/protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` as per below diff:   
+
+     ```diff      
+       @@ -128,6 +128,24 @@ inline Atomic64 NoBarrier_CompareAndSwap(volatile Atomic64* ptr, 
+      return old_value; 
+    } 
+    +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr, 
+    + Atomic64 increment) { 
+    + return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED); 
+    +} 
+    + 
+    +inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) { 
+    + __atomic_store_n(ptr, value, __ATOMIC_RELAXED); 
+    +} 
+    + 
+    +inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr, 
+    + Atomic64 new_value) { 
+    + return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED); 
+    +} 
+    + 
+    +inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) { 
+    + return __atomic_load_n(ptr, __ATOMIC_RELAXED); 
+    +} 
+    + 
+    #endif // defined(__LP64__)
+   ```
+
+ * Error: `./tensorflow/core/kernels/sparse_matmul_op.h:46:26: error: 'Packet4f' does not name a type `
+ `EIGEN_DEVICE_FUNC inline Packet4f pexpand_bf16_l(const Packet4f& from) { `
+
+   Use this [patch]( https://github.com/benoitsteiner/tensorflow/commit/579438b835aafc377bba01ef6c50beca896a56bb) in file `tensorflow/core/kernels/sparse_matmul_op.h` 
+   
+
+ * Error: Internal compiler killed/gcc crashed, build using following command to restrict amount of memory used during build:  
+`bazel build -c opt --local_resources 2048,.5,1.0  //tensorflow/tools/pip_package:build_pip_package`
+
+
+* Install TensorFlow
+  ```shell
+   bazel-bin/tensorflow/tools/pip_package/build_pip_package /<source_root>/tensorflow_wheel
+   sudo pip install tensorflow-0.10.0-py2-none-any.whl
+  ```  
+
+##Step 2: Verify TensorFlow (Optional)
+* Run TensorFlow form command Line 
+
+  ```shell
+   $ python
+    >>> import tensorflow as tf
+    >>> hello = tf.constant('Hello, TensorFlow!')
+    >>> sess = tf.Session()
+    >>> print(sess.run(hello))
+        Hello, TensorFlow!
+    >>> a = tf.constant(10)
+    >>> b = tf.constant(32)
+    >>> print(sess.run(a + b))
+       42
+    >>>
+
+  ```  
+
+##Step 3: Execute Testsuite (Optional)
+
+* Run complete testsuite   
+  ```shell
+  bazel test  -c opt //tensorflow/...
+  ```
+* Run individual test  
+  ```shell
+  bazel test  -c opt //tensorflow/python/kernel_tests:topk_op_test
+  ```
+
+  _**Note:** Currently, there are three testcase failures seen as below on which work is in progress:_  
+   `//tensorflow/python/kernel_tests:sparse_split_op_test`  
+   `//tensorflow/python/kernel_tests:string_to_hash_bucket_op_test`  
+   `//tensorflow/python/kernel_tests:sparse_matmul_op_test`  
+
+    _**Note:** Below tests are failing in v0.10.0 however passing on master:_  
+   `//tensorflow/python/kernel_tests:determinant_op_test`  
+   `//tensorflow/contrib/distributions:operator_pd_vdvt_update_test`  
+
+## References:
+   https://www.tensorflow.org/  
+   http://bazel.io/  
+   https://github.com/google/protobuf/  
+   https://github.com/tensorflow/tensorflow  
+   https://github.com/grpc/grpc-java  
+   https://github.com/bazelbuild/bazel  
