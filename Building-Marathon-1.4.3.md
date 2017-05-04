@@ -45,7 +45,7 @@ _**General Notes:**_
 
     With IBM JDK:
  
-    	sudo apt-get install -y git tar  patch
+    	sudo apt-get install -y git tar wget patch
   
 
     Download IBM Java 8 sdk binary from [IBM Java 8](http://www.ibm.com/developerworks/java/jdk/linux/download.html) and follow the instructions as per given in the link.
@@ -61,7 +61,7 @@ _**General Notes:**_
 	export PATH=$JAVA_HOME/bin:$PATH
     
 
-#### 1.3) Install Sbt using the following steps
+#### 1.3) Install sbt using the following steps
 
     
 	cd /<source_root>/
@@ -73,7 +73,7 @@ Note: [Reference for sbt installation](http://www.scala-sbt.org/0.13/tutorial/Se
 
 #### 1.4) Install Apache Mesos
 
-   Apache Mesos installation instructions can be found from [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Apache-Mesos).
+   Apache Mesos v1.2.0 installation instructions can be found from [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Apache-Mesos).
 
 ## Step 2: Build Marathon
 
@@ -82,21 +82,22 @@ Note: [Reference for sbt installation](http://www.scala-sbt.org/0.13/tutorial/Se
 cd /<source_root>/
 git clone https://github.com/mesosphere/marathon.git
 cd marathon
-git checkout 1.4.1
+git checkout v1.4.3
 sbt assembly
 ```
+_**NOTE:** If build fails with error `Cannot allocate memory` or `Failed to allocate default memory space` set the below sbt parameter and build again._
 
-If there are any failed test cases, build with following command to skip unit test:
+    export SBT_OPTS="-Xmx2g"
+
+_**NOTE:** If there are any failed test cases, build with following command to skip unit test:_
 
     sbt "set test in assembly := {}" clean assembly
 
 #### 2.2)  Pack an executable JAR (optional)
 
-* RHEL (7.1, 7.2, 7.3) only
+* Change `./bin/build-distribution` as below on RHEL (7.1, 7.2, 7.3) only 
 
-Change `./bin/build-distribution` as follows:
-
-```bash
+```diff
 @@ -27,7 +27,7 @@ function runnable_jar {
         printf ' %s\n' "${jars[@]}" >&2
         exit 2 ;;
@@ -110,11 +111,7 @@ Change `./bin/build-distribution` as follows:
 
 * Run following command to package Marathon as an executable JAR:
 
- 
-		./bin/build-distribution 
-
-
-
+      ./bin/build-distribution 
 
 ## Step 3: Start Marathon
 #### 3.1) Start Zookeeper service using following commands
