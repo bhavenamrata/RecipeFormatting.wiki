@@ -41,8 +41,9 @@ _**General Notes:**_
         go version go1.8.1 linux/s390x
         
 
+## Step 2: Download, build and configure setup
 
-#### 1.4) Download Prometheus code and run build
+#### 2.1) Download Prometheus code and run build
 
         mkdir -p $GOPATH/src/github.com/prometheus
         cd $GOPATH/src/github.com/prometheus
@@ -51,7 +52,7 @@ _**General Notes:**_
         git checkout v1.6.2
         make build
 
-#### 1.5) Configure and run Prometheus  
+#### 2.2) Configure and run Prometheus  
     
 * Create a `prometheus.yml` config file with below content:
 
@@ -82,13 +83,13 @@ _**General Notes:**_
         ./prometheus -config.file=prometheus.yml
 
 
-#### 1.6) Access Prometheus on browser
+#### 2.3) Access Prometheus on browser
  
 * Open ```http://<ip_address>:9090``` in your browser to access Web UI.  
 
 
 
-#### 1.7) Run tests (Optional)
+#### 2.4) Run tests (Optional)
 
         make test
 
