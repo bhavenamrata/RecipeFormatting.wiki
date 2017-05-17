@@ -32,7 +32,7 @@ _**General Notes:**_
         sudo tar -C /usr/local -xzf go1.8.1.linux-s390x.tar.gz
         export PATH=/usr/local/go/bin:$PATH    
 
-* On RHEL and SLES, enter the directory where gcc is installed, usually `/usr/bin` and execute
+* Enter the directory where gcc is installed, usually `/usr/bin` and execute
   
         sudo ln gcc s390x-linux-gnu-gcc   
 
@@ -88,7 +88,7 @@ _**General Notes:**_
 
 
 
-#### 1.7) Run tests
+#### 1.7) Run tests (Optional)
 
         make test
 
