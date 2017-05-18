@@ -1,7 +1,7 @@
 # Building Prometheus 
 The instructions provided below specify the steps to build [Prometheus](https://prometheus.io/) version 1.6.2  on the IBM z Systems for following distributions:  
 *	RHEL (6.9, 7.1, 7.2, 7.3)   
-*	SLES (12, 12 SP1, 12 SP2) 
+*	SLES (11 SP4, 12, 12 SP1, 12 SP2) 
 *	Ubuntu (16.04, 16.10)  
 
 
@@ -14,11 +14,9 @@ _**General Notes:**_
 #### 1.1) Install packages
 * RHEL (6.9, 7.1, 7.2, 7.3)   
 
-        
         sudo yum install -y make cmake gcc wget tar git  
         
-* SLES (12, 12 SP1, 12 SP2)   
-
+* SLES (11 SP4, 12, 12 SP1, 12 SP2)   
         
         sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
 
@@ -40,14 +38,26 @@ _**General Notes:**_
         sudo tar -C /usr/local -xzf go1.8.1.linux-s390x.tar.gz
         export PATH=/usr/local/go/bin:$PATH    
 
-* For RHEL and SLES, enter the directory where gcc is installed, usually `/usr/bin` and execute
+* For RHEL and SLES, enter the directory where GCC is installed, usually `/usr/bin` and execute
   
         sudo ln gcc s390x-linux-gnu-gcc   
 
 * Check `go version`, it should print : 
 
         go version go1.8.1 linux/s390x
-        
+ 
+
+#### 1.4) Setup GCC v4.8.5 on SLES 11 SP4  
+* SLES 11 SP4 has GCC version 4.3.4 which doesn't support `z196` as a processor type for the `-march` compiler option and throws build error `unrecognized command line option "-march=z196"`
+
+* Upgrade GCC version using below steps:
+   
+        sudo zypper install -y gcc48 gcc48-c++
+        cd /usr/bin
+        sudo ln -sf gcc-4.8 gcc
+        sudo ln -sf gcc-4.8 s390x-linux-gnu-gcc   
+
+* Running `gcc -v` should show version 4.8.5.
 
 ## Step 2: Download, build and configure setup
 
