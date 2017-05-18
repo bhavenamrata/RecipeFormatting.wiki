@@ -15,8 +15,14 @@ _**General Notes:**_
 * RHEL (6.9, 7.1, 7.2, 7.3)   
 
         sudo yum install -y make cmake gcc wget tar git  
+
+* SLES 11 SP4
         
-* SLES (11 SP4, 12, 12 SP1, 12 SP2)   
+        sudo zypper install -y make cmake gcc48 gcc48-c++ wget tar git  
+        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/gcc
+        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/s390x-linux-gnu-gcc     
+        
+* SLES (12, 12 SP1, 12 SP2)   
         
         sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
 
@@ -44,20 +50,8 @@ _**General Notes:**_
 
 * Check `go version`, it should print : 
 
-        go version go1.8.1 linux/s390x
- 
+        go version go1.8.1 linux/s390x   
 
-#### 1.4) Setup GCC v4.8.5 on SLES 11 SP4  
-* SLES 11 SP4 has GCC version 4.3.4 which doesn't support `z196` as a processor type for the `-march` compiler option and throws build error `unrecognized command line option "-march=z196"`
-
-* Upgrade GCC version using below steps:
-   
-        sudo zypper install -y gcc48 gcc48-c++
-        cd /usr/bin
-        sudo ln -sf gcc-4.8 gcc
-        sudo ln -sf gcc-4.8 s390x-linux-gnu-gcc   
-
-* Running `gcc -v` should show version 4.8.5.
 
 ## Step 2: Download, build and configure setup
 
