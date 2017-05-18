@@ -15,7 +15,7 @@ _**General Notes:**_
 * RHEL (7.1, 7.2, 7.3)   
 
         
-        sudo yum install -y make cmake gcc g++ wget tar git  
+        sudo yum install -y make cmake gcc wget tar git  
         
 * SLES (12, 12 SP1, 12 SP2)   
 
