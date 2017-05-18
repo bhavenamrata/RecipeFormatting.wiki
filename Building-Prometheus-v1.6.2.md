@@ -1,6 +1,8 @@
 # Building Prometheus 
 The instructions provided below specify the steps to build [Prometheus](https://prometheus.io/) version 1.6.2  on the IBM z Systems for following distributions:  
-*	RHEL (7.1, 7.2, 7.3)
+*	RHEL (7.1, 7.2, 7.3)   
+*	SLES (12, 12 SP1, 12 SP2) 
+*	Ubuntu (16.04, 16.10)  
 
 
 _**General Notes:**_   
@@ -15,7 +17,14 @@ _**General Notes:**_
         
         sudo yum install -y make cmake gcc g++ wget tar git  
         
-    
+* SLES (12, 12 SP1, 12 SP2)   
+
+        
+        sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
+
+* Ubuntu (16.04, 16.10)   
+
+        sudo apt-get install -y make cmake gcc g++ wget tar git  
    
 #### 1.2) Set environment variables   
 
@@ -23,8 +32,7 @@ _**General Notes:**_
         export PATH=$PATH:$GOPATH/bin:$HOME/go/bin
     
 
-#### 1.3) Setup Go v1.8  
-      
+#### 1.3) Setup Go v1.8       
         
         cd /<source_root>/
         wget https://storage.googleapis.com/golang/go1.8.1.linux-s390x.tar.gz
@@ -32,7 +40,7 @@ _**General Notes:**_
         sudo tar -C /usr/local -xzf go1.8.1.linux-s390x.tar.gz
         export PATH=/usr/local/go/bin:$PATH    
 
-* Enter the directory where gcc is installed, usually `/usr/bin` and execute
+* For RHEL and SLES, enter the directory where gcc is installed, usually `/usr/bin` and execute
   
         sudo ln gcc s390x-linux-gnu-gcc   
 
