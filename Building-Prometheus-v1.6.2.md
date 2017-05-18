@@ -1,6 +1,6 @@
 # Building Prometheus 
 The instructions provided below specify the steps to build [Prometheus](https://prometheus.io/) version 1.6.2  on the IBM z Systems for following distributions:  
-*	RHEL (7.1, 7.2, 7.3)   
+*	RHEL (6.9, 7.1, 7.2, 7.3)   
 *	SLES (12, 12 SP1, 12 SP2) 
 *	Ubuntu (16.04, 16.10)  
 
@@ -12,7 +12,7 @@ _**General Notes:**_
 ## Step 1: Install dependencies
 
 #### 1.1) Install packages
-* RHEL (7.1, 7.2, 7.3)   
+* RHEL (6.9, 7.1, 7.2, 7.3)   
 
         
         sudo yum install -y make cmake gcc wget tar git  
