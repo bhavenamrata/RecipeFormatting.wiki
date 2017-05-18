@@ -4,9 +4,9 @@
 <!---DISTRO:Ubuntu 16.x:1.1--->
 
 # Building Marathon
-The instructions provided below specify the steps to build  [Marathon](https://github.com/mesosphere/marathon)version 1.4.1  on the IBM z Systems for following distributions:  
+The instructions provided below specify the steps to build  [Marathon](https://github.com/mesosphere/marathon)version 1.4.3  on the IBM z Systems for following distributions:  
 *	RHEL (7.1, 7.2, 7.3)  
-*	SLES (12 SP1, 12 SP2)  
+*	SLES (12, 12 SP1, 12 SP2)  
 *	Ubuntu (16.04, 16.10)  
 
 
@@ -28,6 +28,15 @@ _**General Notes:**_
     
 		sudo yum install -y git tar wget java-1.8.0-openjdk-devel patch which
     
+
+* SLES 12
+
+    With IBM JDK:
+    
+		sudo zypper install -y git wget tar patch which
+
+    Download IBM Java 8 sdk binary from [IBM Java 8](http://www.ibm.com/developerworks/java/jdk/linux/download.html) and follow the instructions as per given in the link.
+
 
 * SLES (12 SP1, 12 SP2)
 
