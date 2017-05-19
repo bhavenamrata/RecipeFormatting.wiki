@@ -19,8 +19,7 @@ _**General Notes:**_
 * SLES 11 SP4
         
         sudo zypper install -y make cmake gcc48 gcc48-c++ wget tar git  
-        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/gcc
-        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/s390x-linux-gnu-gcc     
+        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/gcc       
         
 * SLES (12, 12 SP1, 12 SP2)   
         
@@ -62,9 +61,13 @@ _**General Notes:**_
         git clone https://github.com/prometheus/prometheus.git
         cd prometheus
         git checkout v1.6.2
-        make build
+        make build   
+		
+#### 2.2) Run tests (Optional)
 
-#### 2.2) Configure and run Prometheus  
+        make test    
+
+#### 2.3) Configure and run Prometheus  
     
 * Create a `prometheus.yml` config file with below content:
 
@@ -95,15 +98,10 @@ scrape_configs:
         ./prometheus -config.file=prometheus.yml
 
 
-#### 2.3) Access Prometheus on browser
+#### 2.4) Access Prometheus on browser
  
 * Open ```http://<ip_address>:9090``` in your browser to access Web UI.  
 
-
-
-#### 2.4) Run tests (Optional)
-
-        make test
 
 ### References
 * https://prometheus.io/docs/introduction/getting_started/
