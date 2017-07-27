@@ -65,7 +65,10 @@ sudo pip install wheel
 
 * Configure and build  
 
-_**Note:**  Before running `./autogen.sh` step, apply below patch in file `autogen.sh` to avoid `cannot find zipfile directory in one of gmock-1.7.0.zip` error,._
+  ```shell
+  ./autogen.sh
+  ```
+_**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of gmock-1.7.0.zip` error, apply below patch in file `autogen.sh`._
    ```diff
    @@ -31,10 +31,14 @@ fi
   # directory is set up as an SVN external.
@@ -84,75 +87,55 @@ _**Note:**  Before running `./autogen.sh` step, apply below patch in file `autog
  +  rm release-1.7.0.zip
  +  mv googletest-release-1.7.0 gmock/gtest
   fi
-  ```  
-
-  ```shell
-  ./autogen.sh
+  ```   
+    
+ _**Note:** If Protobuf configure below fails with `error: C compiler cannot create executable`, run configure without LDFLAGS settings._  
+  ```
   LDFLAGS="-static" ./configure && \
   sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile 
+  ```
+  
+  Apply below patch in file `src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`
+```diff
+@@ -128,6 +128,23 @@ inline Atomic64 NoBarrier_CompareAndSwap(volatile Atomic64* ptr,
+ return old_value;
+ }
+
++inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr,
++                                          Atomic64 increment) {
++  return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED);
++}
++
++inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) {
++  __atomic_store_n(ptr, value, __ATOMIC_RELAXED);
++}
++
++inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr,
++                                         Atomic64 new_value) {
++  return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED);
++}
++
++inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) {
++  return __atomic_load_n(ptr, __ATOMIC_RELAXED);
++}
+#endif // defined(__LP64__)
+
+}  // namespace internal
+```  
+
+  ```  
   make
   sudo make install 
   export LD_LIBRARY_PATH=/usr/local/lib
   sudo ldconfig
   cd java
-  mvn package
-  ```  
+  mvn package  
+  ```   
 
  Protobuf executable will be created at location: `/<source_root>/protobuf/src/`  
  Protobuf-java jar will be created at location: `/<source_root>/bazel/third_party/protobuf/`  
 
-
- _**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of gmock-1.7.0.zip` error, apply below patch in file `autogen.sh`._
-   ```diff
-   @@ -31,10 +31,14 @@ fi
-  # directory is set up as an SVN external.
-  if test ! -e gmock; then
-    echo "Google Mock not present.  Fetching gmock-1.7.0 from the web..."
- -  curl $curlopts -O https://googlemock.googlecode.com/files/gmock-1.7.0.zip
- -  unzip -q gmock-1.7.0.zip
- -  rm gmock-1.7.0.zip
- -  mv gmock-1.7.0 gmock
- +  curl $curlopts -L -O https://github.com/google/googlemock/archive/release-1.7.0.zip
- +  unzip -q release-1.7.0.zip
- +  rm release-1.7.0.zip
- +  mv googlemock-release-1.7.0 gmock
- +  curl $curlopts -L -O https://github.com/google/googletest/archive/release-1.7.0.zip
- +  unzip -q release-1.7.0.zip
- +  rm release-1.7.0.zip
- +  mv googletest-release-1.7.0 gmock/gtest
-  fi
-  ```  
-
- _**Note:** While building Protobuf, if build fails with `undefined reference to google::protobuf::` errors, apply  below patch in file `src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`:_
-
-  ```diff
-  @@ -128,6 +128,23 @@ inline Atomic64 NoBarrier_CompareAndSwap(volatile Atomic64* ptr,
-   return old_value;
-   }
-
-   +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr,
-   +                                          Atomic64 increment) {
-   +  return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED);
-   +}
-   +
-   +inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) {
-   +  __atomic_store_n(ptr, value, __ATOMIC_RELAXED);
-   +}
-   +
-   +inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr,
-   +                                         Atomic64 new_value) {
-   +  return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED);
-   +}
-   +
-   +inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) {
-   +  return __atomic_load_n(ptr, __ATOMIC_RELAXED);
-   +}
-    #endif // defined(__LP64__)
-
-    }  // namespace internal
-  ```  
-
-  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run configure without LDFLAGS settings._  
+ 
   
 #### 1.4)  Build Protobuf Java Lite
 
@@ -539,4 +522,3 @@ _**Note:**  Before running `./autogen.sh` step, apply below patch in file `autog
    https://github.com/tensorflow/tensorflow  
    https://github.com/grpc/grpc-java  
    https://github.com/bazelbuild/bazel  
-
