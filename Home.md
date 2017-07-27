@@ -5,7 +5,7 @@
 
 # Building TensorFlow
 
-The instructions provided below specify the steps to build TensorFlow version 0.10.0 on IBM z Systems for 
+The instructions provided below specify the steps to build TensorFlow version 0.10.0 on Linux on IBM Z for 
 RHEL 7.1/7.2/7.3, SLES 12 SP1/12 SP2 and Ubuntu 16.04/16.10.  
 
 
