@@ -253,7 +253,7 @@ if test ! -e gmock; then
   gRPC Java executable will be created at location: `/<source_root>/grpc-java/compiler/build/artifacts/java_plugin/`   
 
 
- _**Note:** While building gRPC Java, if build fails with an error `grpc-compiler:linkJava_pluginExecutable/usr/bin/ld:cannot find -lstdc++ `, install `libstdc++`_  
+  _**Note:** While building gRPC Java, if build fails with an error `grpc-compiler:linkJava_pluginExecutable/usr/bin/ld:cannot find -lstdc++ `, install `libstdc++`_  
 
 #### 1.6)  Build Bazel
 
