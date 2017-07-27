@@ -97,7 +97,7 @@ if test ! -e gmock; then
   LDFLAGS="-static" ./configure && \
   sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile 
   ```  
-  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run './configure' only._    
+  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run `./configure` only._    
 
 
 * Build  
@@ -192,7 +192,7 @@ if test ! -e gmock; then
   LDFLAGS="-static" ./configure && \
   sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile  
   ```   
-  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run './configure' only._    
+  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run `./configure` only._    
   
   
 * Build  
