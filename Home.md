@@ -68,34 +68,36 @@ sudo pip install wheel
   ```shell
   ./autogen.sh
   ```
-_**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of gmock-1.7.0.zip` error, apply below patch in file `autogen.sh`._
-   ```diff
-   @@ -31,10 +31,14 @@ fi
-  # directory is set up as an SVN external.
-  if test ! -e gmock; then
-    echo "Google Mock not present.  Fetching gmock-1.7.0 from the web..."
- -  curl $curlopts -O https://googlemock.googlecode.com/files/gmock-1.7.0.zip
- -  unzip -q gmock-1.7.0.zip
- -  rm gmock-1.7.0.zip
- -  mv gmock-1.7.0 gmock
- +  curl $curlopts -L -O https://github.com/google/googlemock/archive/release-1.7.0.zip
- +  unzip -q release-1.7.0.zip
- +  rm release-1.7.0.zip
- +  mv googlemock-release-1.7.0 gmock
- +  curl $curlopts -L -O https://github.com/google/googletest/archive/release-1.7.0.zip
- +  unzip -q release-1.7.0.zip
- +  rm release-1.7.0.zip
- +  mv googletest-release-1.7.0 gmock/gtest
-  fi
-  ```   
+
+   _**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of gmock-1.7.0.zip` error, apply below patch in file `autogen.sh`._
+   
+```diff
+@@ -31,10 +31,14 @@ fi
+# directory is set up as an SVN external.
+if test ! -e gmock; then
+  echo "Google Mock not present.  Fetching gmock-1.7.0 from the web..."
+-  curl $curlopts -O https://googlemock.googlecode.com/files/gmock-1.7.0.zip
+-  unzip -q gmock-1.7.0.zip
+-  rm gmock-1.7.0.zip
+-  mv gmock-1.7.0 gmock
++  curl $curlopts -L -O https://github.com/google/googlemock/archive/release-1.7.0.zip
++  unzip -q release-1.7.0.zip
++  rm release-1.7.0.zip
++  mv googlemock-release-1.7.0 gmock
++  curl $curlopts -L -O https://github.com/google/googletest/archive/release-1.7.0.zip
++  unzip -q release-1.7.0.zip
++  rm release-1.7.0.zip
++  mv googletest-release-1.7.0 gmock/gtest
+ fi
+```   
 
 * Configure  
     
   ```
   LDFLAGS="-static" ./configure && \
   sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile 
-  ```
- _**Note:** If Protobuf configure below fails with `error: C compiler cannot create executable`, run configure without LDFLAGS settings._    
+  ```  
+  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run './configure' only._    
 
 
 * Build  
@@ -137,8 +139,8 @@ _**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of
   mvn package  
   ```   
 
- Protobuf executable will be created at location: `/<source_root>/protobuf/src/`  
- Protobuf-java jar will be created at location: `/<source_root>/bazel/third_party/protobuf/`  
+   Protobuf executable will be created at location: `/<source_root>/protobuf/src/`  
+   Protobuf-java jar will be created at location: `/<source_root>/bazel/third_party/protobuf/`  
 
  
   
@@ -159,36 +161,38 @@ _**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of
 
   ```shell
   ./autogen.sh
-  ```
-_**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of gmock-1.7.0.zip` error, apply below patch in file `autogen.sh`._
-   ```diff
-   @@ -31,10 +31,14 @@ fi
-  # directory is set up as an SVN external.
-  if test ! -e gmock; then
-    echo "Google Mock not present.  Fetching gmock-1.7.0 from the web..."
- -  curl $curlopts -O https://googlemock.googlecode.com/files/gmock-1.7.0.zip
- -  unzip -q gmock-1.7.0.zip
- -  rm gmock-1.7.0.zip
- -  mv gmock-1.7.0 gmock
- +  curl $curlopts -L -O https://github.com/google/googlemock/archive/release-1.7.0.zip
- +  unzip -q release-1.7.0.zip
- +  rm release-1.7.0.zip
- +  mv googlemock-release-1.7.0 gmock
- +  curl $curlopts -L -O https://github.com/google/googletest/archive/release-1.7.0.zip
- +  unzip -q release-1.7.0.zip
- +  rm release-1.7.0.zip
- +  mv googletest-release-1.7.0 gmock/gtest
-  fi
-  ```   
+  ```  
+  
+   _**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of gmock-1.7.0.zip` error, apply below patch in file `autogen.sh`._
+   
+```diff
+@@ -31,10 +31,14 @@ fi
+# directory is set up as an SVN external.
+if test ! -e gmock; then
+  echo "Google Mock not present.  Fetching gmock-1.7.0 from the web..."
+-  curl $curlopts -O https://googlemock.googlecode.com/files/gmock-1.7.0.zip
+-  unzip -q gmock-1.7.0.zip
+-  rm gmock-1.7.0.zip
+-  mv gmock-1.7.0 gmock
++  curl $curlopts -L -O https://github.com/google/googlemock/archive/release-1.7.0.zip
++  unzip -q release-1.7.0.zip
++  rm release-1.7.0.zip
++  mv googlemock-release-1.7.0 gmock
++  curl $curlopts -L -O https://github.com/google/googletest/archive/release-1.7.0.zip
++  unzip -q release-1.7.0.zip
++  rm release-1.7.0.zip
++  mv googletest-release-1.7.0 gmock/gtest
+ fi
+```   
+
   
 * Configure 
 
- ```shell
+  ```
   LDFLAGS="-static" ./configure && \
   sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile  
   ```   
-  
-_**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run configure without LDFLAGS settings._  
+  _**Note:** If Protobuf configure fails with `error: C compiler cannot create executable`, run './configure' only._    
   
   
 * Build  
@@ -226,7 +230,7 @@ _**Note:** If Protobuf configure fails with `error: C compiler cannot create exe
   sudo cp src/protoc-gen-javalite /usr/local/bin/
   ``` 
  
- Protobuf Java Lite executable will be created at location: `/<source_root>/protobuf_javalite/protobuf/src/`  
+  Protobuf Java Lite executable will be created at location: `/<source_root>/protobuf_javalite/protobuf/src/`  
 
 
    
