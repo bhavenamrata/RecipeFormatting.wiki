@@ -63,7 +63,7 @@ sudo pip install wheel
   git checkout v3.0.0-beta-2
   ```
 
-* Configure and build  
+* Run autogen  
 
   ```shell
   ./autogen.sh
@@ -88,12 +88,17 @@ _**Note:** If `./autogen.sh` fails with `cannot find zipfile directory in one of
  +  mv googletest-release-1.7.0 gmock/gtest
   fi
   ```   
+
+* Configure  
     
- _**Note:** If Protobuf configure below fails with `error: C compiler cannot create executable`, run configure without LDFLAGS settings._  
   ```
   LDFLAGS="-static" ./configure && \
   sed -i "s/^LDFLAGS = -static/LDFLAGS = -all-static/g" src/Makefile 
   ```
+ _**Note:** If Protobuf configure below fails with `error: C compiler cannot create executable`, run configure without LDFLAGS settings._    
+
+
+* Build  
   
   Apply below patch in file `src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`
 ```diff
