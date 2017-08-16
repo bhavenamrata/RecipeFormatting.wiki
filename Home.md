@@ -156,10 +156,6 @@ sudo pip install wheel backports.weakref portpicker
   bazel build -c opt //tensorflow/tools/pip_package:build_pip_package
    ```    
 
-  _**Note:** If build fails with error: `Internal compiler killed/gcc crashed`, build using following command to restrict amount of memory used during build:  
-`bazel build -c opt --local_resources 2048,.5,1.0  //tensorflow/tools/pip_package:build_pip_package`_  
-
-
 #### 1.9)  Build TensorFlow wheel and Install TensorFlow
 
   ```shell
