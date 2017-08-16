@@ -33,8 +33,9 @@ sudo pip install wheel backports.weakref portpicker
    chmod -R +w .
   ```
 
-* Edit file   
-  Make below changes in file `third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`:    
+* Modify file mentioned below   
+
+  Make changes in file `third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`:    
   
   ```diff      
   +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr, 
@@ -82,7 +83,7 @@ sudo pip install wheel backports.weakref portpicker
   git checkout v1.2.1
   ```
 
-* Edit files   
+* Modify files mentioned below     
     
   Apply below patch in file `/<source_root>/tensorflow/bazel-tensorflow/external/protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`:    
   
