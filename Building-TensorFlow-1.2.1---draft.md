@@ -85,42 +85,6 @@ sudo pip install wheel backports.weakref portpicker
 
 * Modify files mentioned below     
     
-  Apply below patch in file `/<source_root>/tensorflow/bazel-tensorflow/external/protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`:    
-  
-  ```diff      
-  @@ -128,6 +128,24 @@ inline Atomic64 NoBarrier_CompareAndSwap(volatile Atomic64* ptr, 
-      return old_value; 
-      } 
-  +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr, 
-  + Atomic64 increment) { 
-  + return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED); 
-  +} 
-  + 
-  +inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) { 
-  + __atomic_store_n(ptr, value, __ATOMIC_RELAXED); 
-  +} 
-  + 
-  +inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr, 
-  + Atomic64 new_value) { 
-  + return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED); 
-  +} 
-  + 
-  +inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) { 
-  + return __atomic_load_n(ptr, __ATOMIC_RELAXED); 
-  +}  
-   #endif // defined(__LP64__)
-   ```   
-
-   Modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
-
-  ```diff           
-  + #elif defined(__s390x__)  
-  + #define OPENSSL_64_BIT  
-    #else  
-    #error "Unknown target CPU"  
-    #endif  
-  ```    
-
 
 * Configure (without GPU support)  
 
@@ -156,6 +120,44 @@ sudo pip install wheel backports.weakref portpicker
   ```shell  
   bazel build -c opt //tensorflow/tools/pip_package:build_pip_package
    ```    
+
+  _**Note:** If build fails with below errors, apply respective fixes:_  
+
+  a. Error `undefined reference to google::protobuf::`, apply below patch in file `/<source_root>/tensorflow/bazel-tensorflow/external/protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`:    
+  
+  ```diff      
+  @@ -128,6 +128,24 @@ inline Atomic64 NoBarrier_CompareAndSwap(volatile Atomic64* ptr, 
+      return old_value; 
+      } 
+  +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr, 
+  + Atomic64 increment) { 
+  + return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED); 
+  +} 
+  + 
+  +inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) { 
+  + __atomic_store_n(ptr, value, __ATOMIC_RELAXED); 
+  +} 
+  + 
+  +inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr, 
+  + Atomic64 new_value) { 
+  + return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED); 
+  +} 
+  + 
+  +inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) { 
+  + return __atomic_load_n(ptr, __ATOMIC_RELAXED); 
+  +}  
+   #endif // defined(__LP64__)
+   ```   
+
+   b. Error `unknown target CPU` while building BoringSSL module, modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
+
+  ```diff           
+  + #elif defined(__s390x__)  
+  + #define OPENSSL_64_BIT  
+    #else  
+    #error "Unknown target CPU"  
+    #endif  
+  ```    
 
 #### 1.9)  Build TensorFlow wheel and Install TensorFlow
 
