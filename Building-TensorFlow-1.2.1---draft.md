@@ -81,10 +81,7 @@ sudo pip install wheel backports.weakref portpicker
   git clone https://github.com/tensorflow/tensorflow
   cd tensorflow
   git checkout v1.2.1
-  ```
-
-* Modify files mentioned below     
-    
+  ```  
 
 * Configure (without GPU support)  
 
