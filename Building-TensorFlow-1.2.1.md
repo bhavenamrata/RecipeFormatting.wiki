@@ -37,23 +37,29 @@ Ubuntu 16.04/16.10/17.04.
   Make changes in file `third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` as per diff:    
   
   ```diff      
-  +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr, 
-  + Atomic64 increment) { 
-  + return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED); 
-  +} 
-  + 
-  +inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) { 
-  + __atomic_store_n(ptr, value, __ATOMIC_RELAXED); 
-  +} 
-  + 
-  +inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr, 
-  + Atomic64 new_value) { 
-  + return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED); 
-  +} 
-  + 
-  +inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) { 
-  + return __atomic_load_n(ptr, __ATOMIC_RELAXED); 
-  +}  
+  --- third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h      
+  +++ third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h_new  
+  @@ -128,6 +128,23 @@
+     return old_value;
+   }
+
+  +inline Atomic64 NoBarrier_AtomicIncrement(volatile Atomic64* ptr,
+  + Atomic64 increment) {
+  + return __atomic_add_fetch(ptr, increment, __ATOMIC_RELAXED);
+  +}
+  +
+  +inline void NoBarrier_Store(volatile Atomic64* ptr, Atomic64 value) {
+  + __atomic_store_n(ptr, value, __ATOMIC_RELAXED);
+  +}
+  +
+  +inline Atomic64 NoBarrier_AtomicExchange(volatile Atomic64* ptr,
+  +Atomic64 new_value) {
+  + return __atomic_exchange_n(ptr, new_value, __ATOMIC_RELAXED);
+  +}
+  +
+  +inline Atomic64 NoBarrier_Load(volatile const Atomic64* ptr) {
+  +return __atomic_load_n(ptr, __ATOMIC_RELAXED);
+  +}
    #endif // defined(__LP64__)
    ```   
 
@@ -74,7 +80,7 @@ Ubuntu 16.04/16.10/17.04.
 
 #### 1.3)  Build TensorFlow
 
-* Download TensorFlow
+* Download source code
   ```shell
   cd /<source_root>/
   git clone https://github.com/linux-on-ibm-z/tensorflow
@@ -119,7 +125,7 @@ Ubuntu 16.04/16.10/17.04.
 
 
 
-#### 1.4)  Build TensorFlow wheel and Install TensorFlow
+#### 1.4)  Build TensorFlow wheel and install TensorFlow
 
   ```shell
    cd /<source_root>/tensorflow
@@ -149,12 +155,63 @@ Ubuntu 16.04/16.10/17.04.
 * Modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
 
   ```diff           
-  + #elif defined(__s390x__)  
-  + #define OPENSSL_64_BIT  
-    #else  
-    #error "Unknown target CPU"  
-    #endif  
+  --- bazel-tensorflow/external/boringssl/src/include/openssl/base.h     
+  +++ bazel-tensorflow/external/boringssl/src/include/openssl/base.h_new  
+  @@ -94,6 +94,8 @@
+   #elif defined(__pnacl__)
+   #define OPENSSL_32_BIT
+   #define OPENSSL_PNACL
+  +#elif defined(__s390x__)
+  +#define OPENSSL_64_BIT
+   #else
+   #error "Unknown target CPU"
+   #endif
   ```    
+
+* Modify `/<source_root>/tensorflow/bazel-tensorflow/external/farmhash_archive/src/farmhash.h` as per below patch:  
+
+  ```diff  
+  --- bazel-tensorflow/external/farmhash_archive/src/farmhash.h_new     
+  +++ bazel-tensorflow/external/farmhash_archive/src/farmhash.h   
+  @@ -292,4 +292,37 @@
+  
+  }  // namespace NAMESPACE_FOR_HASH_FUNCTIONS
+
+  +/* gently define FARMHASH_BIG_ENDIAN when detected big-endian machine */
+  +#if defined(__BIG_ENDIAN__)
+  +  #if !defined(FARMHASH_BIG_ENDIAN)
+  +    #define FARMHASH_BIG_ENDIAN
+  +  #endif
+  +#elif defined(__LITTLE_ENDIAN__)
+  +  // nothing for little-endian
+  +#elif defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER == __ORDER_LITTLE_ENDIAN__)
+  +  // nothing for little-endian
+  +#elif defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER == __ORDER_BIG_ENDIAN__)
+  +  #if !defined(FARMHASH_BIG_ENDIAN)
+  +    #define FARMHASH_BIG_ENDIAN
+  +  #endif
+  +#elif defined(__linux__) || defined(__CYGWIN__) || defined( __GNUC__ ) || defined( __GNU_LIBRARY__ )
+  +  #include <endian.h> // libc6-dev, GLIBC
+  +  #if BYTE_ORDER == BIG_ENDIAN
+  +    #if !defined(FARMHASH_BIG_ENDIAN)
+  +      #define FARMHASH_BIG_ENDIAN
+  +    #endif
+  +  #endif
+  +#elif defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__) || defined(__DragonFly__) || defined(__s390x__)
+  +  #include <sys/endian.h>
+  +  #if BYTE_ORDER == BIG_ENDIAN
+  +    #if !defined(FARMHASH_BIG_ENDIAN)
+  +      #define FARMHASH_BIG_ENDIAN
+  +    #endif
+  +  #endif
+  +#elif defined(_WIN32)
+  +  // Windows is (currently) little-endian
+  +#else
+  +  #error "Unable to determine endianness!"
+  +#endif /* __BIG_ENDIAN__ */
+  +
+   #endif  // FARM_HASH_H_
+  ```
 
 * Run complete testsuite  
 
@@ -170,60 +227,6 @@ Ubuntu 16.04/16.10/17.04.
     ```shell
     bazel test  -c opt //tensorflow/python/kernel_tests:topk_op_test
     ```  
-
-
-    _**Note:** If below tests fail, apply patch in file `/<source_root>/tensorflow/bazel-tensorflow/external/farmhash_archive/src/farmhash.h` :_  
-
-   `//tensorflow/contrib/layers:sparse_feature_cross_op_test`  
-   `//tensorflow/contrib/learn:tensorflow_dataframe_test`  
-   `//tensorflow/contrib/linear_optimizer:sdca_ops_test`  
-   `//tensorflow/contrib/lookup:lookup_ops_test`  
-   `//tensorflow/core:platform_fingerprint_test `    
-   `//tensorflow/python/kernel_tests:lookup_ops_test`  
-   `//tensorflow/python/kernel_tests:sparse_cross_op_test`  
-   
-  
-	```diff  
-	}  // namespace NAMESPACE_FOR_HASH_FUNCTIONS
-
-	+/* gently define FARMHASH_BIG_ENDIAN when detected big-endian machine */
-	+#if defined(__BIG_ENDIAN__)
-	+  #if !defined(FARMHASH_BIG_ENDIAN)
-	+    #define FARMHASH_BIG_ENDIAN
-	+  #endif
-	+#elif defined(__LITTLE_ENDIAN__)
-	+  // nothing for little-endian
-	+#elif defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER == __ORDER_LITTLE_ENDIAN__)
-	+  // nothing for little-endian
-	+#elif defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER == __ORDER_BIG_ENDIAN__)
-	+  #if !defined(FARMHASH_BIG_ENDIAN)
-	+    #define FARMHASH_BIG_ENDIAN
-	+  #endif
-	+#elif defined(__linux__) || defined(__CYGWIN__) || defined( __GNUC__ ) || defined( __GNU_LIBRARY__ )
-	+  #include <endian.h> // libc6-dev, GLIBC
-	+  #if BYTE_ORDER == BIG_ENDIAN
-	+    #if !defined(FARMHASH_BIG_ENDIAN)
-	+      #define FARMHASH_BIG_ENDIAN
-	+    #endif
-	+  #endif
-	+#elif defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__) || defined(__DragonFly__) || defined(__s390x__)
-	+  #include <sys/endian.h>
-	+  #if BYTE_ORDER == BIG_ENDIAN
-	+    #if !defined(FARMHASH_BIG_ENDIAN)
-	+      #define FARMHASH_BIG_ENDIAN
-	+    #endif
-	+  #endif
-	+#elif defined(_WIN32)
-	+  // Windows is (currently) little-endian
-	+#else
-	+  #error "Unable to determine endianness!"
-	+#endif /* __BIG_ENDIAN__ */
-
-	#endif  // FARM_HASH_H_
-	```   
-
-   o This [issue](https://github.com/google/farmhash/issues/10) has been already opened with FarmHash community.   
-   
  
     _**Note:**  Below test is failing in v1.2.1 however it has been removed on master:_  
    `//tensorflow/python/tools:saved_model_cli_test`  
@@ -241,6 +244,13 @@ Ubuntu 16.04/16.10/17.04.
    `//tensorflow/tools/tfprof/internal:tfprof_show_test`  
    `//tensorflow/tools/tfprof/internal:tfprof_stats_test`  
    `//tensorflow/tools/tfprof/internal:tfprof_tensor_test`    
+
+    _**Note:**  Below tests are failing on s390x and investigation is in progress:_   
+   `//tensorflow/contrib/image:image_ops_test`  
+   `//tensorflow/core/kernels:spectrogram_test`  
+   `//tensorflow/core/util/tensor_bundle:tensor_bundle_test`  
+   `//tensorflow/core:lib_io_snappy_snappy_buffers_test`  
+   `//tensorflow/core:lib_io_table_test`  
 
 
 ## References:
