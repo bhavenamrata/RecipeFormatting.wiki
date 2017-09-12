@@ -181,10 +181,10 @@ sudo pip install wheel backports.weakref portpicker
    `//tensorflow/contrib/lookup:lookup_ops_test`  
    `//tensorflow/core:platform_fingerprint_test `    
    `//tensorflow/python/kernel_tests:lookup_ops_test`  
-   `//tensorflow/python/kernel_tests:sparse_cross_op_test`
+   `//tensorflow/python/kernel_tests:sparse_cross_op_test`  
    
-     
-  ```diff   
+  
+	```diff  
 	}  // namespace NAMESPACE_FOR_HASH_FUNCTIONS
 
 	+/* gently define FARMHASH_BIG_ENDIAN when detected big-endian machine */
@@ -221,8 +221,7 @@ sudo pip install wheel backports.weakref portpicker
 	+#endif /* __BIG_ENDIAN__ */
 
 	#endif  // FARM_HASH_H_
-
-   ```    
+	```   
 
    o This [issue](https://github.com/google/farmhash/issues/10) has been already opened with FarmHash community.   
    
