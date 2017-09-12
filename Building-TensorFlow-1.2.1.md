@@ -136,8 +136,8 @@ sudo pip install wheel backports.weakref portpicker
    sudo pip install /tmp/tensorflow_wheel/tensorflow-1.2.1-cp27-cp27mu-linux_s390x.whl
   ```  
 
-## Step 2: Verify TensorFlow (Optional)
-* Run TensorFlow from command Line 
+## Step 2: Verify TensorFlow (Optional)  
+* Run TensorFlow from command Line   
 
   ```shell
    $ python
@@ -150,11 +150,10 @@ sudo pip install wheel backports.weakref portpicker
     >>> b = tf.constant(32)
     >>> print(sess.run(a + b))
        42
-    >>>
-
+    >>>  
   ```  
 
-##Step 3: Execute Test Suite (Optional)  
+## Step 3: Execute Test Suite (Optional)  
 
 * Run complete testsuite  
 
