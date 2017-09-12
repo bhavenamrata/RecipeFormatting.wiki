@@ -14,13 +14,12 @@ Ubuntu 16.04/16.10/17.04.
 #### 1.1) Install the dependencies
 
   * Ubuntu 16.04/16.10/17.04
-  ```shell
-  sudo apt-get update
+ ```shell
+  sudo apt-get update  
   sudo apt-get install -y pkg-config zip g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl maven openjdk-8-jdk python-pip python-virtualenv python-numpy swig python-dev libcurl3-dev python-mock python-scipy bzip2 glibc* python-sklearn   
-sudo easy_install pip
-sudo pip install wheel backports.weakref portpicker
-
-  ```
+  sudo easy_install pip  
+  sudo pip install wheel backports.weakref portpicker  
+ ```
 
 #### 1.2)  Build Bazel
 
