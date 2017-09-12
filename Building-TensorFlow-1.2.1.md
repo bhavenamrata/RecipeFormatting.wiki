@@ -118,17 +118,9 @@ sudo pip install wheel backports.weakref portpicker
   bazel build -c opt //tensorflow/tools/pip_package:build_pip_package
    ```    
 
-   b. Error `unknown target CPU` while building BoringSSL module, modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
 
-  ```diff           
-  + #elif defined(__s390x__)  
-  + #define OPENSSL_64_BIT  
-    #else  
-    #error "Unknown target CPU"  
-    #endif  
-  ```    
 
-#### 1.9)  Build TensorFlow wheel and Install TensorFlow
+#### 1.4)  Build TensorFlow wheel and Install TensorFlow
 
   ```shell
    cd /<source_root>/tensorflow
@@ -155,12 +147,20 @@ sudo pip install wheel backports.weakref portpicker
 
 ## Step 3: Execute Test Suite (Optional)  
 
+* Modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
+
+  ```diff           
+  + #elif defined(__s390x__)  
+  + #define OPENSSL_64_BIT  
+    #else  
+    #error "Unknown target CPU"  
+    #endif  
+  ```    
+
 * Run complete testsuite  
 
   ```shell
-  bazel --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx1024m" test \  
-  --test_timeout 300,450,1200,3600 --build_tests_only \  
-  //tensorflow/... -//tensorflow/compiler/...   
+  bazel --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx1024m" test --test_timeout 300,450,1200,3600 --build_tests_only -- //tensorflow/... -//tensorflow/compiler/...   
 
   ```
 * Run individual test 
