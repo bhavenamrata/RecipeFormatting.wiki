@@ -227,9 +227,22 @@ sudo pip install wheel backports.weakref portpicker
    o This [issue](https://github.com/google/farmhash/issues/10) has been already opened with FarmHash community.   
    
  
-    _**Note:** Below test is failing in v1.2.1 however it has been removed on master:_  
+    _**Note:**  Below test is failing in v1.2.1 however it has been removed on master:_  
    `//tensorflow/python/tools:saved_model_cli_test`  
-   
+     
+    _**Note:**  Below tests fail on s390x as they import saved data which was generated for Little Endian. Hence these failures can be ignored:_   
+   `//tensorflow/c:c_api_test`  
+   `//tensorflow/cc/saved_model:loader_test`   
+   `//tensorflow/contrib/session_bundle:bundle_shim_py_test`  
+   `//tensorflow/contrib/session_bundle:bundle_shim_test`  
+   `//tensorflow/contrib/session_bundle:session_bundle_py_test`  
+   `//tensorflow/contrib/session_bundle:session_bundle_test`  
+   `//tensorflow/go:test`  
+   `//tensorflow/java:SavedModelBundleTest`    
+   `//tensorflow/python/feature_column:feature_column_test`  
+   `//tensorflow/tools/tfprof/internal:tfprof_show_test`  
+   `//tensorflow/tools/tfprof/internal:tfprof_stats_test`  
+   `//tensorflow/tools/tfprof/internal:tfprof_tensor_test`    
 
 
 ## References:
