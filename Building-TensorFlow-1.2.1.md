@@ -37,8 +37,8 @@ Ubuntu 16.04/16.10/17.04.
   Make changes in file `third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` as per diff:    
   
   ```diff      
-  --- third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h      
-  +++ third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h  
+  --- third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h 
+  +++ third_party/protobuf/3.0.0/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h 
   @@ -128,6 +128,23 @@
      return old_value;
    }
@@ -155,7 +155,7 @@ Ubuntu 16.04/16.10/17.04.
 * Modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
 
   ```diff           
-  --- bazel-tensorflow/external/boringssl/src/include/openssl/base.h     
+  --- bazel-tensorflow/external/boringssl/src/include/openssl/base.h  
   +++ bazel-tensorflow/external/boringssl/src/include/openssl/base.h  
   @@ -94,6 +94,8 @@
    #elif defined(__pnacl__)
@@ -171,8 +171,8 @@ Ubuntu 16.04/16.10/17.04.
 * Modify `/<source_root>/tensorflow/bazel-tensorflow/external/farmhash_archive/src/farmhash.h` as per below patch:  
 
   ```diff  
-  --- bazel-tensorflow/external/farmhash_archive/src/farmhash.h     
-  +++ bazel-tensorflow/external/farmhash_archive/src/farmhash.h   
+  --- bazel-tensorflow/external/farmhash_archive/src/farmhash.h 
+  +++ bazel-tensorflow/external/farmhash_archive/src/farmhash.h 
   @@ -292,4 +292,37 @@
   
   }  // namespace NAMESPACE_FOR_HASH_FUNCTIONS
