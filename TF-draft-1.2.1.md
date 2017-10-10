@@ -1,7 +1,7 @@
 # Building TensorFlow
 
 The instructions provided below specify the steps to build TensorFlow version 1.2.1 on Linux on IBM Z for 
-Ubuntu 16.04/16.10/17.04.  
+Ubuntu 16.04/17.04.  
 
 
 ### _**General Notes:**_  
@@ -13,7 +13,7 @@ Ubuntu 16.04/16.10/17.04.
  
 #### 1.1) Install the dependencies
 
-  * Ubuntu 16.04/16.10/17.04
+  * Ubuntu 16.04/17.04
  ```shell
   sudo apt-get update  
   sudo apt-get install -y pkg-config zip g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl maven openjdk-8-jdk python-pip python-virtualenv python-numpy swig python-dev libcurl3-dev python-mock python-scipy bzip2 glibc* python-sklearn   
@@ -210,7 +210,7 @@ Ubuntu 16.04/16.10/17.04.
 * Run TensorFlow from command Line   
 
   ```shell
-   $ cd /<source_root>
+   $ cd /<source_root>/
    $ python
     >>> import tensorflow as tf
     >>> hello = tf.constant('Hello, TensorFlow!')
