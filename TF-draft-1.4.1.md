@@ -117,7 +117,7 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 
 * Build TensorFlow
   ```shell  
-  bazel build -c opt //tensorflow/tools/pip_package:build_pip_package
+  bazel build --config opt //tensorflow/tools/pip_package:build_pip_package
    ```    
 
 ##### 1.3.2)  Build with vectorization on z13 and higher (Optional)   
