@@ -63,37 +63,56 @@ The instructions provided below specify the steps to build TensorFlow version 1.
   cd /<source_root>/
   git clone https://github.com/linux-on-ibm-z/tensorflow
   cd tensorflow
-  git checkout v1.2.1-s390x
+  git checkout v1.4.1-s390x
   ```  
 
 * Configure (without GPU support)  
 
   ```shell
-  ./configure
-  Please specify the location of python. [Default is /usr/bin/python]:
-  Found possible Python library paths:
-    /usr/local/lib/python2.7/dist-packages
-    /usr/lib/python2.7/dist-packages
-  Please input the desired Python library path to use.  Default is [/usr/local/lib/python2.7/dist-packages]
-   Using python library path: /usr/local/lib/python2.7/dist-packages
-  Do you wish to build TensorFlow with MKL support? [y/N] N
-   No MKL support will be enabled for TensorFlow
-  Please specify optimization flags to use during compilation when bazel option "--config=opt" is specified [Default   is -march=native]:
-  Do you wish to use jemalloc as the malloc implementation? [Y/n] Y
-   jemalloc enabled
-  Do you wish to build TensorFlow with Google Cloud Platform support? [y/N] N
-   No Google Cloud Platform support will be enabled for TensorFlow
-  Do you wish to build TensorFlow with Hadoop File System support? [y/N] N
-   No Hadoop File System support will be enabled for TensorFlow
-  Do you wish to build TensorFlow with the XLA just-in-time compiler (experimental)? [y/N] N
-   No XLA JIT support will be enabled for TensorFlow
-  Do you wish to build TensorFlow with VERBS support? [y/N] N
-   No VERBS support will be enabled for TensorFlow
-  Do you wish to build TensorFlow with OpenCL support? [y/N] N
-   No OpenCL support will be enabled for TensorFlow
-  Do you wish to build TensorFlow with CUDA support? [y/N] N
-   No CUDA support will be enabled for TensorFlow
-  Configuration finished
+  ./configure  
+  You have bazel 0.7.0- (@non-git) installed.  
+  Please specify the location of python. [Default is /usr/bin/python]:  
+  Found possible Python library paths:  
+    /usr/lib/python2.7/dist-packages  
+    /usr/local/lib/python2.7/dist-packages  
+  Please input the desired Python library path to use.  Default is [/usr/lib/python2.7/dist-packages]  
+  /usr/local/lib/python2.7/dist-packages  
+  Do you wish to build TensorFlow with jemalloc as malloc support? [Y/n]: Y  
+  jemalloc as malloc support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with Google Cloud Platform support? [Y/n]: N  
+  No Google Cloud Platform support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with Hadoop File System support? [Y/n]: N  
+  No Hadoop File System support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with Amazon S3 File System support? [Y/n]: N  
+  No Amazon S3 File System support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with XLA JIT support? [y/N]: N  
+  No XLA JIT support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with GDR support? [y/N]: N  
+  No GDR support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with VERBS support? [y/N]: N  
+  No VERBS support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with OpenCL support? [y/N]: N  
+  No OpenCL support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with CUDA support? [y/N]: N  
+  No CUDA support will be enabled for TensorFlow.  
+
+  Do you wish to build TensorFlow with MPI support? [y/N]: N  
+  No MPI support will be enabled for TensorFlow.  
+
+  Please specify optimization flags to use during compilation when bazel option "--config=opt" is specified [Default is -march=native]:  
+  Add "--config=mkl" to your bazel command to build with MKL support.  
+  Please note that MKL on MacOS or windows is still not supported.  
+  If you would like to use a local MKL instead of downloading, please set the environment variable "TF_MKL_ROOT" every time before build.  
+  Configuration finished  
+
   ```  
 
 * Build TensorFlow
