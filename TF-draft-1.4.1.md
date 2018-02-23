@@ -174,9 +174,9 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 * Download source code
   ```shell
   cd /<source_root>/
-  git clone https://github.com/linux-on-ibm-z/tensorflow
+  git clone https://github.com/tensorflow/tensorflow
   cd tensorflow
-  git checkout v1.4.1-s390x-opt
+  git checkout v1.4.1
   ```  
 
 * Configure (without GPU support)  
@@ -227,6 +227,27 @@ The instructions provided below specify the steps to build TensorFlow version 1.
   Configuration finished  
   ```  
 
+* Modify `tensorflow/workspace.bzl` to change `nsync` code version to be downloaded  
+  ```diff  
+  diff --git a/tensorflow/workspace.bzl b/tensorflow/workspace.bzl  
+  index 53a75fd..8f5e7ce 100644  
+  --- a/tensorflow/workspace.bzl  
+  +++ b/tensorflow/workspace.bzl  
+  @@ -426,11 +426,12 @@ def tf_workspace(path_prefix="", tf_repo_name=""):  
+   native.http_archive(  
+       name = "nsync",  
+       urls = [  
+  -          "http://mirror.bazel.build/github.com/google/nsync/archive/ad722c76c6e6653f66be2e1f69521b7f7517da55.tar.gz",  
+  +          "http://mirror.bazel.build/github.com/google/nsync/archive/4fc8ff3e7626c5f24bc9674438d8257f0ffc226c.tar.gz",  
+             # "https://github.com/google/nsync/archive/ad722c76c6e6653f66be2e1f69521b7f7517da55.tar.gz",  
+         ],  
+  -      sha256 = "7dd8ca49319f77e8226cd020a9210a525f88ac26e7041c59c95418223a1cdf55",  
+  -      strip_prefix = "nsync-ad722c76c6e6653f66be2e1f69521b7f7517da55",  
+  +      sha256 = "ffbbe828f3d0bef75462e34801de5cea31d10aa63eaa42a4ed74c46521bdfd58",  
+  +      strip_prefix = "nsync-4fc8ff3e7626c5f24bc9674438d8257f0ffc226c",  
+     )  
+  ```  
+
 * Build TensorFlow
   ```shell  
   bazel build -c opt --config=opt  --copt="-mzvector" //tensorflow/tools/pip_package:build_pip_package
@@ -238,7 +259,7 @@ The instructions provided below specify the steps to build TensorFlow version 1.
   ```shell
    cd /<source_root>/tensorflow
    bazel-bin/tensorflow/tools/pip_package/build_pip_package /tmp/tensorflow_wheel
-   sudo pip install /tmp/tensorflow_wheel/tensorflow-1.2.1-cp27-cp27mu-linux_s390x.whl
+   sudo pip install /tmp/tensorflow_wheel/tensorflow-1.4.1-cp27-cp27mu-linux_s390x.whl
   ```  
 
 ## Step 2: Verify TensorFlow (Optional)  
@@ -260,67 +281,6 @@ The instructions provided below specify the steps to build TensorFlow version 1.
   ```  
 
 ## Step 3: Execute Test Suite (Optional)  
-
-* Modify `/<source_root>/tensorflow/bazel-tensorflow/external/boringssl/src/include/openssl/base.h` as per below patch:  
-
-  ```diff           
-  --- bazel-tensorflow/external/boringssl/src/include/openssl/base.h     
-  +++ bazel-tensorflow/external/boringssl/src/include/openssl/base.h_new  
-  @@ -94,6 +94,8 @@
-   #elif defined(__pnacl__)
-   #define OPENSSL_32_BIT
-   #define OPENSSL_PNACL
-  +#elif defined(__s390x__)
-  +#define OPENSSL_64_BIT
-   #else
-   #error "Unknown target CPU"
-   #endif
-  ```    
-
-* Modify `/<source_root>/tensorflow/bazel-tensorflow/external/farmhash_archive/src/farmhash.h` as per below patch:  
-
-  ```diff  
-  --- bazel-tensorflow/external/farmhash_archive/src/farmhash.h_new     
-  +++ bazel-tensorflow/external/farmhash_archive/src/farmhash.h   
-  @@ -292,4 +292,37 @@
-  
-  }  // namespace NAMESPACE_FOR_HASH_FUNCTIONS
-
-  +/* gently define FARMHASH_BIG_ENDIAN when detected big-endian machine */
-  +#if defined(__BIG_ENDIAN__)
-  +  #if !defined(FARMHASH_BIG_ENDIAN)
-  +    #define FARMHASH_BIG_ENDIAN
-  +  #endif
-  +#elif defined(__LITTLE_ENDIAN__)
-  +  // nothing for little-endian
-  +#elif defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER == __ORDER_LITTLE_ENDIAN__)
-  +  // nothing for little-endian
-  +#elif defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER == __ORDER_BIG_ENDIAN__)
-  +  #if !defined(FARMHASH_BIG_ENDIAN)
-  +    #define FARMHASH_BIG_ENDIAN
-  +  #endif
-  +#elif defined(__linux__) || defined(__CYGWIN__) || defined( __GNUC__ ) || defined( __GNU_LIBRARY__ )
-  +  #include <endian.h> // libc6-dev, GLIBC
-  +  #if BYTE_ORDER == BIG_ENDIAN
-  +    #if !defined(FARMHASH_BIG_ENDIAN)
-  +      #define FARMHASH_BIG_ENDIAN
-  +    #endif
-  +  #endif
-  +#elif defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__) || defined(__DragonFly__) || defined(__s390x__)
-  +  #include <sys/endian.h>
-  +  #if BYTE_ORDER == BIG_ENDIAN
-  +    #if !defined(FARMHASH_BIG_ENDIAN)
-  +      #define FARMHASH_BIG_ENDIAN
-  +    #endif
-  +  #endif
-  +#elif defined(_WIN32)
-  +  // Windows is (currently) little-endian
-  +#else
-  +  #error "Unable to determine endianness!"
-  +#endif /* __BIG_ENDIAN__ */
-  +
-   #endif  // FARM_HASH_H_
-  ```
 
 * Run complete testsuite  
 
