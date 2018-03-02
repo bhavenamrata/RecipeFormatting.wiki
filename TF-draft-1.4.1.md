@@ -143,33 +143,47 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 
 ##### 1.3.2)  Build with vectorization on z13 and higher (Optional)   
 
-* On Ubuntu 16.04 only, build and install gcc 6.3.0
-  ```shell
-  cd /<source_root>/
-  wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
-  tar -xvzf gcc-6.3.0.tar.gz  
-  cd gcc-6.3.0/  
-  ./contrib/download_prerequisites  
+* Build and install gcc 6.3.0
+  * Get gcc source code  
+    ```shell
+    cd /<source_root>/
+    wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
+    tar -xvzf gcc-6.3.0.tar.gz  
+    cd gcc-6.3.0/  
+    ./contrib/download_prerequisites  
 
-  cd /<source_root>/  
-  mkdir gcc_build  
-  cd gcc_build/  
-  ../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
+    cd /<source_root>/  
+    mkdir gcc_build  
+    cd gcc_build/  
+    ../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
 
-  ```
-  _**Note:** By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands_
-
-  ```
-  make  
-  sudo make install  
-  export PATH=/opt/gcc/bin:$PATH  
+    ```
+    _**Note:** By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands_  
+    _**Note:** Modify `/<source_root>/gcc-6.3.0/gcc/ubsan.c` file as per below patch `only on Ubuntu 17.10` before building:_   
+    ```diff
+    --- a/gcc/ubsan.c
+    +++ b/gcc/ubsan.c
+    @@ -1471,7 +1471,7 @@ ubsan_use_new_style_p (location_t loc)
   
-  sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
-  export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-  export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-  sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /usr/lib/s390x-linux-gnu/libstdc++.so.6  
-  ```  
+       expanded_location xloc = expand_location (loc);
+       if (xloc.file == NULL || strncmp (xloc.file, "\1", 2) == 0
+    -      || xloc.file == '\0' || xloc.file[0] == '\xff'
+    +      || xloc.file[0] == '\0' || xloc.file[0] == '\xff'
+           || xloc.file[1] == '\xff')
+         return false;
+    ```   
 
+  * Build and Install 
+    ```
+    make  
+    sudo make install  
+    export PATH=/opt/gcc/bin:$PATH  
+  
+    sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
+    export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+    export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+    sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /usr/lib/s390x-linux-gnu/libstdc++.so.6  
+    ```  
 
 * Download source code
   ```shell
@@ -282,6 +296,31 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 
 ## Step 3: Execute Test Suite (Optional)  
 
+* Modify `/<source_root>/tensorflow/bazel-tensorflow/external/grpc/src/core/lib/iomgr/tcp_server_utils_posix_common.c` as per below patch:
+  ```diff
+  --- a/src/core/lib/iomgr/tcp_server_utils_posix_common.c
+  +++ b/src/core/lib/iomgr/tcp_server_utils_posix_common.c
+  @@ -179,14 +179,16 @@ grpc_error *grpc_tcp_server_prepare_socket(int fd,
+       goto error;
+     }
+
+  -  sockname_temp.len = sizeof(struct sockaddr_storage);
+  +  socklen_t sock_length;
+  +  sock_len = sizeof(struct sockaddr_storage);
+
+     if (getsockname(fd, (struct sockaddr *)sockname_temp.addr,
+  -                  (socklen_t *)&sockname_temp.len) < 0) {
+  +                  &sock_len)) {
+       err = GRPC_OS_ERROR(errno, "getsockname");
+       goto error;
+     }
+
+  +  sockname_temp.len = sock_len;
+     *port = grpc_sockaddr_get_port(&sockname_temp);
+     return GRPC_ERROR_NONE;
+  ```  
+
+
 * Run complete testsuite  
 
   ```shell
@@ -297,22 +336,25 @@ The instructions provided below specify the steps to build TensorFlow version 1.
     bazel test  -c opt //tensorflow/python/kernel_tests:topk_op_test
     ```  
  
-    _**Note:**  Below test is failing in v1.2.1 however it has been removed on master:_  
-   `//tensorflow/python/tools:saved_model_cli_test`  
+    _**Note:**  Below tests are failing in v1.4.1 however they are passing on master:_  
+   `//tensorflow/contrib/boosted_trees:gbdt_batch_test`  
+   `//tensorflow/python:item_test`   
      
     _**Note:**  Below tests fail on s390x as they import saved data which was generated for Little Endian. Hence these failures can be ignored:_   
    `//tensorflow/c:c_api_test`  
    `//tensorflow/cc/saved_model:loader_test`   
+   `//tensorflow/contrib/predictor:saved_model_predictor_test`  
    `//tensorflow/contrib/session_bundle:bundle_shim_py_test`  
    `//tensorflow/contrib/session_bundle:bundle_shim_test`  
    `//tensorflow/contrib/session_bundle:session_bundle_py_test`  
    `//tensorflow/contrib/session_bundle:session_bundle_test`  
+   `//tensorflow/python/feature_column:feature_column_test`  
+   `//tensorflow/core/profiler/internal:tfprof_show_test`  
+   `//tensorflow/core/profiler/internal:tfprof_stats_test`  
+   `//tensorflow/core/profiler/internal:tfprof_tensor_test`    
    `//tensorflow/go:test`  
    `//tensorflow/java:SavedModelBundleTest`    
-   `//tensorflow/python/feature_column:feature_column_test`  
-   `//tensorflow/tools/tfprof/internal:tfprof_show_test`  
-   `//tensorflow/tools/tfprof/internal:tfprof_stats_test`  
-   `//tensorflow/tools/tfprof/internal:tfprof_tensor_test`    
+   `//tensorflow/python/feature_column:feature_column_test`   
 
     _**Note:**  Below tests are failing on s390x and investigation is in progress:_   
    `//tensorflow/contrib/image:image_ops_test`  
