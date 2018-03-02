@@ -356,6 +356,14 @@ The instructions provided below specify the steps to build TensorFlow version 1.
    `//tensorflow/java:SavedModelBundleTest`    
    `//tensorflow/python/feature_column:feature_column_test`   
 
+    _**Note:**  Below tests are failing on x86 as well:_   
+   `//tensorflow/python/debug:dist_session_debug_grpc_test`  
+   `//tensorflow/python/debug:session_debug_grpc_test`  
+
+    _**Note:**  Below tests are failing on Ubuntu 17.10 on s390x and x86 as well:_   
+   `//tensorflow/core:util_tensor_slice_set_test`  
+   `//tensorflow/contrib/lookup:lookup_ops_test`  
+
     _**Note:**  Below tests are failing on s390x and investigation is in progress:_   
    `//tensorflow/contrib/image:image_ops_test`  
    `//tensorflow/core/util/tensor_bundle:tensor_bundle_test`  
