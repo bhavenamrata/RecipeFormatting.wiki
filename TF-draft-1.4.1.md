@@ -358,10 +358,9 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 
     _**Note:**  Below tests are failing on s390x and investigation is in progress:_   
    `//tensorflow/contrib/image:image_ops_test`  
-   `//tensorflow/core/kernels:spectrogram_test`  
    `//tensorflow/core/util/tensor_bundle:tensor_bundle_test`  
-   `//tensorflow/core:lib_io_snappy_snappy_buffers_test`  
-   `//tensorflow/core:lib_io_table_test`  
+   `//tensorflow/python/kernel_tests:decode_raw_op_test`  
+   `//tensorflow/python/kernel_tests:fft_ops_test`  
 
 
 ## References:
