@@ -196,31 +196,6 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 
 ## Step 3: Execute Test Suite (Optional)  
 
-* Modify `/<source_root>/tensorflow/bazel-tensorflow/external/grpc/src/core/lib/iomgr/tcp_server_utils_posix_common.c` as per below patch:
-  ```diff
-  --- a/src/core/lib/iomgr/tcp_server_utils_posix_common.c
-  +++ b/src/core/lib/iomgr/tcp_server_utils_posix_common.c
-  @@ -179,14 +179,16 @@ grpc_error *grpc_tcp_server_prepare_socket(int fd,
-       goto error;
-     }
-
-  -  sockname_temp.len = sizeof(struct sockaddr_storage);
-  +  socklen_t sock_length;
-  +  sock_len = sizeof(struct sockaddr_storage);
-
-     if (getsockname(fd, (struct sockaddr *)sockname_temp.addr,
-  -                  (socklen_t *)&sockname_temp.len) < 0) {
-  +                  &sock_len)) {
-       err = GRPC_OS_ERROR(errno, "getsockname");
-       goto error;
-     }
-
-  +  sockname_temp.len = sock_len;
-     *port = grpc_sockaddr_get_port(&sockname_temp);
-     return GRPC_ERROR_NONE;
-  ```  
-
-
 * Run complete testsuite  
 
   ```shell
@@ -236,40 +211,41 @@ The instructions provided below specify the steps to build TensorFlow version 1.
     bazel test  -c opt //tensorflow/python/kernel_tests:topk_op_test
     ```  
  
-    _**Note:**  Below tests are failing in v1.4.1 however they are passing on master:_  
-   `//tensorflow/contrib/boosted_trees:gbdt_batch_test`  
-   `//tensorflow/python:item_test`   
+  _**Note:**_  
+  _1. Below tests are failing in v1.4.1 however they are passing on master:_  
+     `//tensorflow/contrib/boosted_trees:gbdt_batch_test`  
+     `//tensorflow/python:item_test`   
      
-    _**Note:**  Below tests fail on s390x as they import saved data which was generated for Little Endian. Hence these failures can be ignored:_   
-   `//tensorflow/c:c_api_test`  
-   `//tensorflow/cc/saved_model:loader_test`   
-   `//tensorflow/contrib/predictor:saved_model_predictor_test`  
-   `//tensorflow/contrib/session_bundle:bundle_shim_py_test`  
-   `//tensorflow/contrib/session_bundle:bundle_shim_test`  
-   `//tensorflow/contrib/session_bundle:session_bundle_py_test`  
-   `//tensorflow/contrib/session_bundle:session_bundle_test`  
-   `//tensorflow/python/feature_column:feature_column_test`  
-   `//tensorflow/core/profiler/internal:tfprof_show_test`  
-   `//tensorflow/core/profiler/internal:tfprof_stats_test`  
-   `//tensorflow/core/profiler/internal:tfprof_tensor_test`    
-   `//tensorflow/go:test`  
-   `//tensorflow/java:SavedModelBundleTest`    
-   `//tensorflow/python/feature_column:feature_column_test`  
-   `//tensorflow/python/kernel_tests:reader_ops_test`   
+  _2. Below tests fail on s390x as they import saved data which was generated for Little Endian. Hence these failures can be ignored:_   
+     `//tensorflow/c:c_api_test`  
+     `//tensorflow/cc/saved_model:loader_test`   
+     `//tensorflow/contrib/predictor:saved_model_predictor_test`  
+     `//tensorflow/contrib/session_bundle:bundle_shim_py_test`  
+     `//tensorflow/contrib/session_bundle:bundle_shim_test`  
+     `//tensorflow/contrib/session_bundle:session_bundle_py_test`  
+     `//tensorflow/contrib/session_bundle:session_bundle_test`  
+     `//tensorflow/python/feature_column:feature_column_test`  
+     `//tensorflow/core/profiler/internal:tfprof_show_test`  
+     `//tensorflow/core/profiler/internal:tfprof_stats_test`  
+     `//tensorflow/core/profiler/internal:tfprof_tensor_test`    
+     `//tensorflow/go:test`  
+     `//tensorflow/java:SavedModelBundleTest`    
+     `//tensorflow/python/feature_column:feature_column_test`  
+     `//tensorflow/python/kernel_tests:reader_ops_test`   
 
-    _**Note:**  Below tests are failing on x86 as well:_   
-   `//tensorflow/python/debug:dist_session_debug_grpc_test`  
-   `//tensorflow/python/debug:session_debug_grpc_test`  
+  _3. Below tests are failing on x86 as well:_     
+     `//tensorflow/python/debug:dist_session_debug_grpc_test`  
+     `//tensorflow/python/debug:session_debug_grpc_test`  
 
-    _**Note:**  Below tests are failing on Ubuntu 17.10 on s390x and x86 as well:_   
-   `//tensorflow/core:util_tensor_slice_set_test`  
-   `//tensorflow/contrib/lookup:lookup_ops_test`  
+  _4. Below tests are failing on Ubuntu 17.10 on s390x and x86 as well:_   
+     `//tensorflow/core:util_tensor_slice_set_test`  
+     `//tensorflow/contrib/lookup:lookup_ops_test`  
 
-    _**Note:**  Below tests are failing on s390x and investigation is in progress:_   
-   `//tensorflow/contrib/image:image_ops_test`  
-   `//tensorflow/core/util/tensor_bundle:tensor_bundle_test`  
-   `//tensorflow/python/kernel_tests:decode_raw_op_test`  
-   `//tensorflow/python/kernel_tests:fft_ops_test`  
+  _5. Below tests are failing on s390x and investigation is in progress:_   
+     `//tensorflow/contrib/image:image_ops_test`  
+     `//tensorflow/core/util/tensor_bundle:tensor_bundle_test`  
+     `//tensorflow/python/kernel_tests:decode_raw_op_test`  
+     `//tensorflow/python/kernel_tests:fft_ops_test`  
 
 
 ## References:
