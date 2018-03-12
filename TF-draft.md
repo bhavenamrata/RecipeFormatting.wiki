@@ -246,6 +246,8 @@ The instructions provided below specify the steps to build TensorFlow version 1.
      `//tensorflow/core/util/tensor_bundle:tensor_bundle_test`  
      `//tensorflow/python/kernel_tests:decode_raw_op_test`  
      `//tensorflow/python/kernel_tests:fft_ops_test`  
+     `//tensorflow/python:nn_test`   
+     `//tensorflow/contrib/layers:normalization_test`   
 
 
 ## References:
