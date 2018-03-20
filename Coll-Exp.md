@@ -1,0 +1,108 @@
+# Building collectd_exporter  
+
+The instructions provided below specify the steps to build [collectd_exporter](https://github.com/prometheus/collectd_exporter) version 0.4.0 on Linux on IBM Z for the following distributions:
+*	RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
+*	SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3) 
+*	Ubuntu (16.04, 17.10)  
+
+
+_**General Notes:**_   
+* _When following the steps below please use a standard permission user unless otherwise specified._
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+
+## Step 1: Install dependencies
+
+#### 1.1) Install dependencies 
+* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
+
+        sudo yum install -y make cmake gcc wget tar git 
+
+* SLES 11 SP4
+        
+        sudo zypper install -y make cmake gcc48 gcc48-c++ wget tar git  
+        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/gcc       
+        
+* SLES (12, 12 SP1, 12 SP2, 12 SP3)   
+        
+        sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
+
+* Ubuntu (16.04, 17.10)   
+
+        sudo apt-get install -y make cmake gcc g++ wget tar git curl  
+
+#### 1.2) Other dependencies  
+* Go
+   
+   * RHEL and SLES
+      
+      * Refer [go](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go) recipe
+     
+   * Ubuntu 
+      ```shell
+        sudo apt-get install -y golang-1.9
+      ``` 
+       
+#### 1.3) Set environment variables   
+    
+   ```shell
+      export GOPATH=/<source_root>/
+      export PATH=$PATH:$GOPATH/bin                      ### for RHEL and SLES only
+      export PATH=$PATH:$GOPATH/bin:/usr/lib/go-1.9/bin  ### for Ubuntu only 
+   ```
+## Step 2: Download, build and configure
+
+#### 2.1) Download Prometheus code and build
+
+   ```shell
+      mkdir -p $GOPATH/src/github.com/prometheus
+      cd $GOPATH/src/github.com/prometheus
+      git config --global url."git://github.com/".insteadOf "https://github.com/"
+      git clone https://github.com/prometheus/collectd_exporter  
+      cd collectd_exporter  
+      git checkout v0.4.0
+      make build   
+   ```	
+#### 2.2) Run tests (Optional)
+
+        make test  
+		
+
+#### 2.3) Configure and run Prometheus  
+    
+* Create a `prometheus.yml` config file with below content:
+
+```shell
+global:
+  scrape_interval:     15s # By default, scrape targets every 15 seconds.
+
+  # Attach these labels to any time series or alerts when communicating with
+  # external systems (federation, remote storage, Alertmanager).
+  external_labels:
+    monitor: 'codelab-monitor'
+
+# A scrape configuration containing exactly one endpoint to scrape:
+# Here it's Prometheus itself.
+scrape_configs:
+  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
+  - job_name: 'prometheus'
+
+    # Override the global default and scrape targets from this job every 5 seconds.
+    scrape_interval: 5s
+
+    static_configs:
+      - targets: ['localhost:9090']
+```
+
+* Start Prometheus:
+
+        ./prometheus --config.file=prometheus.yml
+
+
+#### 2.4) Access Prometheus on browser
+ 
+* Open ```http://<ip_address>:9090``` in your browser to access Web UI.  
+
+
+### References
+* https://prometheus.io/docs/introduction/getting_started/
+* https://github.com/prometheus/prometheus/tree/v2.1.0
