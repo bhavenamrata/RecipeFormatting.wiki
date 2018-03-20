@@ -1,6 +1,6 @@
-# Building collectd_exporter  
+# Building collectd exporter  
 
-The instructions provided below specify the steps to build [collectd_exporter](https://github.com/prometheus/collectd_exporter) version 0.4.0 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build [collectd exporter](https://github.com/prometheus/collectd_exporter) version 0.4.0 on Linux on IBM Z for the following distributions:
 *	RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
 *	SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3) 
 *	Ubuntu (16.04, 17.10)  
@@ -51,7 +51,7 @@ _**General Notes:**_
    ```
 ## Step 2: Download, build and configure
 
-#### 2.1) Download collectd_exporter code and build
+#### 2.1) Download collectd exporter code and build
 
    ```shell
       mkdir -p $GOPATH/src/github.com/prometheus
@@ -66,43 +66,17 @@ _**General Notes:**_
 
         make test  
 		
+#### 2.3) Run collectd exporter   
+      
+        ./collectd_exporter --collectd.listen-address=":25826"
 
-#### 2.3) Configure and run Prometheus  
-    
-* Create a `prometheus.yml` config file with below content:
+#### 2.4) Access metrics on browser
 
-```shell
-global:
-  scrape_interval:     15s # By default, scrape targets every 15 seconds.
+* Open ```http://<ip_address>:9103/metrics``` in your browser to access collectd metrics.
+* To view 
 
-  # Attach these labels to any time series or alerts when communicating with
-  # external systems (federation, remote storage, Alertmanager).
-  external_labels:
-    monitor: 'codelab-monitor'
-
-# A scrape configuration containing exactly one endpoint to scrape:
-# Here it's Prometheus itself.
-scrape_configs:
-  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
-  - job_name: 'prometheus'
-
-    # Override the global default and scrape targets from this job every 5 seconds.
-    scrape_interval: 5s
-
-    static_configs:
-      - targets: ['localhost:9090']
-```
-
-* Start Prometheus:
-
-        ./prometheus --config.file=prometheus.yml
-
-
-#### 2.4) Access Prometheus on browser
- 
-* Open ```http://<ip_address>:9090``` in your browser to access Web UI.  
 
 
 ### References
-* https://prometheus.io/docs/introduction/getting_started/
+* https://github.com/prometheus/collectd_exporter  
 * https://github.com/prometheus/prometheus/tree/v2.1.0
