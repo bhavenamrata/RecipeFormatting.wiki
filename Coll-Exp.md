@@ -72,11 +72,10 @@ _**General Notes:**_
 
 #### 2.4) Access metrics on browser
 
-* Open ```http://<ip_address>:9103/metrics``` in your browser to access collectd metrics.
-* To view 
-
+* Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
+* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to access the Promethus UI and click on the Graph tab to view the data scraped by Prometheus.
 
 
 ### References
-* https://github.com/prometheus/collectd_exporter  
-* https://github.com/prometheus/prometheus/tree/v2.1.0
+* https://github.com/prometheus/collectd_exporter   
+* https://collectd.org/
