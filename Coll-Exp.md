@@ -28,7 +28,7 @@ _**General Notes:**_
 
 * Ubuntu (16.04, 17.10)   
 
-        sudo apt-get install -y make cmake gcc g++ wget tar git curl  
+        sudo apt-get install -y make cmake gcc g++ wget tar git  
 
 #### 1.2) Other dependencies  
 * Go
@@ -51,7 +51,7 @@ _**General Notes:**_
    ```
 ## Step 2: Download, build and configure
 
-#### 2.1) Download Prometheus code and build
+#### 2.1) Download collectd_exporter code and build
 
    ```shell
       mkdir -p $GOPATH/src/github.com/prometheus
