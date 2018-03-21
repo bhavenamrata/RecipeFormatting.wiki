@@ -68,7 +68,16 @@ _**General Notes:**_
 #### 2.4) Access metrics on browser
 
 * Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
-* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
+* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus.  
+  Edit `prometheus.yml` to append below lines before starting Prometheus.   
+  ```
+  scrape_configs:  
+  - job_name: 'collectd'  
+    scrape_interval: 15s  
+    static_configs:  
+      - targets: ['localhost:9103']  
+  ```
+  Access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
 * Install and configure collectd to start sending metrics to collectd exporter   
   * Install collectd   
      * Ubuntu :   
