@@ -13,16 +13,11 @@ _**General Notes:**_
 ## Step 1: Install dependencies
 
 #### 1.1) Install dependencies 
-* RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
+* RHEL (7.3, 7.4)   
 
-        sudo yum install -y make cmake gcc wget tar git 
+        sudo yum install -y make cmake gcc wget tar git  
 
-* SLES 11 SP4
-        
-        sudo zypper install -y make cmake gcc48 gcc48-c++ wget tar git  
-        sudo ln -sf /usr/bin/gcc-4.8 /usr/bin/gcc       
-        
-* SLES (12, 12 SP1, 12 SP2, 12 SP3)   
+* SLES (12 SP2, 12 SP3)   
         
         sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
 
@@ -73,17 +68,52 @@ _**General Notes:**_
 #### 2.4) Access metrics on browser
 
 * Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
-* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to access the Promethus UI and click on the Graph tab to view the data scraped by Prometheus.
-* Install collectd
-      * Ubuntu : 
-             `sudo apt-get intall collectd`
-             `sudo service collectd start`
-      * RHEL : 
-             `wget http://collectd.org/files/collectd-5.5.1.tar.gz`
-             `tar -xvf collectd-5.5.1.tar.gz`
-             `cd collectd-5.5.1`
+* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
+* Install and configure collectd to start sending metrics to collectd exporter   
+  * Install collectd   
+     * Ubuntu :   
+     ```  
+     sudo apt-get install -y collectd
+     ```  
 
+     * RHEL :   
+     ```
+     sudo yum install -y perl-devel  
+     wget http://collectd.org/files/collectd-5.5.1.tar.gz   
+     tar -xvf collectd-5.5.1.tar.gz  
+     cd collectd-5.5.1  
+     ./configure
+     make  
+     sudo make install  
+     ```   
+  * Configure `collectd.conf`   
+     * Edit `/etc/collectd/collectd.conf`(on Ubuntu), `/opt/collectd/etc/collectd.conf`(on RHEL) to enable network and web_http plugins
+     ```   
+     LoadPlugin network
+     <Plugin network>
+       Server "prometheus.example.com" "25826"
+     </Plugin>
 
+     LoadPlugin write_http
+     <Plugin write_http>
+       <Node "collectd_exporter">
+         URL "http://localhost:9103/collectd-post"
+         Format "JSON"
+         StoreRates false
+       </Node>
+     </Plugin>
+     ```   
+
+  * Start collectd service
+     * Ubuntu :
+       ```   
+       sudo service collectd start
+       ```
+
+     * RHEL : 
+       ```
+       sudo /opt/collectd/sbin/collectd &  
+       ```
 
 ### References
 * https://github.com/prometheus/collectd_exporter   
