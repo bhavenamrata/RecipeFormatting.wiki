@@ -1,9 +1,9 @@
 # Building collectd exporter  
 
 The instructions provided below specify the steps to build [collectd exporter](https://github.com/prometheus/collectd_exporter) version 0.4.0 on Linux on IBM Z for the following distributions:
-*	RHEL (6.9, 7.1, 7.2, 7.3, 7.4)   
-*	SLES (11 SP4, 12, 12 SP1, 12 SP2, 12 SP3) 
-*	Ubuntu (16.04, 17.10)  
+*	RHEL (7.3, 7.4)   
+*	SLES (12 SP2, 12 SP3) 
+*	Ubuntu (16.04, 17.10, 18.04)  
 
 
 _**General Notes:**_   
@@ -74,6 +74,15 @@ _**General Notes:**_
 
 * Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
 * Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to access the Promethus UI and click on the Graph tab to view the data scraped by Prometheus.
+* Install collectd
+      * Ubuntu : 
+             `sudo apt-get intall collectd`
+             `sudo service collectd start`
+      * RHEL : 
+             `wget http://collectd.org/files/collectd-5.5.1.tar.gz`
+             `tar -xvf collectd-5.5.1.tar.gz`
+             `cd collectd-5.5.1`
+
 
 
 ### References
