@@ -65,7 +65,7 @@ _**General Notes:**_
       
         ./collectd_exporter --collectd.listen-address=":25826"
 
-#### 2.4) Access metrics on browser
+#### 2.4) Access metrics on browser (Optional)  
 
 * Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
 * Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus.  
