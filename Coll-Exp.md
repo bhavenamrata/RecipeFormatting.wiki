@@ -21,7 +21,7 @@ _**General Notes:**_
         
         sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
 
-* Ubuntu (16.04, 17.10)   
+* Ubuntu (16.04, 17.10, 18.04)   
 
         sudo apt-get install -y make cmake gcc g++ wget tar git  
 
@@ -37,12 +37,17 @@ _**General Notes:**_
         sudo apt-get install -y golang-1.9
       ``` 
        
-#### 1.3) Set environment variables   
-    
+#### 1.3) Set environment variables    
+
+* RHEL and SLES    
    ```shell
       export GOPATH=/<source_root>/
-      export PATH=$PATH:$GOPATH/bin                      ### for RHEL and SLES only
-      export PATH=$PATH:$GOPATH/bin:/usr/lib/go-1.9/bin  ### for Ubuntu only 
+      export PATH=$PATH:$GOPATH/bin
+   ```
+* Ubuntu  
+   ```shell
+      export GOPATH=/<source_root>/                      
+      export PATH=$PATH:$GOPATH/bin:/usr/lib/go-1.9/bin   
    ```
 ## Step 2: Download, build and configure
 
@@ -65,27 +70,39 @@ _**General Notes:**_
       
         ./collectd_exporter --collectd.listen-address=":25826"
 
-#### 2.4) Access metrics on browser (Optional)  
+#### 2.4) Integrate collectd exporter with Prometheus and collectd (Optional)  
 
 * Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
 * Follow below steps to view metrics via Prometheus:   
-  Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus and create `prometheus.yml` file.  
-  Edit `prometheus.yml` to append below lines before starting Prometheus.   
-  ```
-  scrape_configs:  
-  - job_name: 'collectd'  
-    scrape_interval: 15s  
-    static_configs:  
-      - targets: ['localhost:9103']  
-  ```
-  Access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
+   * Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus and create `prometheus.yml` file.  
+   * Edit `prometheus.yml` to append below lines before starting Prometheus.   
+     ```
+     scrape_configs:  
+     - job_name: 'collectd'  
+       scrape_interval: 15s  
+       static_configs:  
+         - targets: ['localhost:9103']  
+     ```
+   * Access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
+
 * Follow below steps to setup collectd to start sending metrics to collectd exporter   
   * Install collectd   
 
-     * RHEL and SLES:   
+     * RHEL :    
      ```shell
-     sudo yum install -y perl-devel libcurl-devel             ### for RHEL only
-     sudo zypper install -y perl libcurl-devel                ### for SLES only
+     sudo yum install -y perl-devel libcurl-devel      
+     cd /<source_root>/
+     wget http://collectd.org/files/collectd-5.5.1.tar.gz   
+     tar -xvf collectd-5.5.1.tar.gz  
+     cd collectd-5.5.1  
+     ./configure
+     make  
+     sudo make install  
+     ```          
+     
+     * SLES : 
+     ```shell
+     sudo zypper install -y perl libcurl-devel                
      cd /<source_root>/
      wget http://collectd.org/files/collectd-5.5.1.tar.gz   
      tar -xvf collectd-5.5.1.tar.gz  
