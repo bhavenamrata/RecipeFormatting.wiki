@@ -82,7 +82,7 @@ _**General Notes:**_
   * Install collectd   
 
      * RHEL and SLES:   
-     ```
+     ```shell
      sudo yum install -y perl-devel libcurl-devel             ### for RHEL only
      sudo zypper install -y perl libcurl-devel                ### for SLES only
      cd /<source_root>/
