@@ -87,7 +87,7 @@ _**General Notes:**_
 
      * RHEL :   
      ```
-     sudo yum install -y perl-devel  
+     sudo yum install -y perl-devel libcurl-devel  
      wget http://collectd.org/files/collectd-5.5.1.tar.gz   
      tar -xvf collectd-5.5.1.tar.gz  
      cd collectd-5.5.1  
@@ -122,7 +122,9 @@ _**General Notes:**_
      * RHEL : 
        ```
        sudo /opt/collectd/sbin/collectd &  
-       ```
+       ```  
+
+  * Open http://<ip_address>:9090 in your browser to access Web UI.
 
 ### References
 * https://github.com/prometheus/collectd_exporter   
