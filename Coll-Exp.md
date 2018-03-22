@@ -68,7 +68,7 @@ _**General Notes:**_
 #### 2.4) Access metrics on browser (Optional)  
 
 * Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
-* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus.  
+* Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus and create `prometheus.yml` file.  
   Edit `prometheus.yml` to append below lines before starting Prometheus.   
   ```
   scrape_configs:  
@@ -87,7 +87,8 @@ _**General Notes:**_
 
      * RHEL :   
      ```
-     sudo yum install -y perl-devel libcurl-devel  
+     sudo yum install -y perl-devel libcurl-devel             ### for RHEL only
+     sudo zypper install -y perl libcurl-devel                ### for SLES only
      cd /<source_root>/
      wget http://collectd.org/files/collectd-5.5.1.tar.gz   
      tar -xvf collectd-5.5.1.tar.gz  
@@ -97,7 +98,7 @@ _**General Notes:**_
      sudo make install  
      ```   
   * Configure `collectd.conf`   
-     * Edit `/etc/collectd/collectd.conf`(on Ubuntu), `/opt/collectd/etc/collectd.conf`(on RHEL) to enable network and web_http plugins
+     * Edit `/etc/collectd/collectd.conf`(on Ubuntu), `/opt/collectd/etc/collectd.conf`(on RHEL and SLES) to enable network and web_http plugins
      ```   
      LoadPlugin network
      <Plugin network>
