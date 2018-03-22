@@ -80,12 +80,8 @@ _**General Notes:**_
   Access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
 * Install and configure collectd to start sending metrics to collectd exporter   
   * Install collectd   
-     * Ubuntu :   
-     ```  
-     sudo apt-get install -y collectd
-     ```  
 
-     * RHEL :   
+     * RHEL and SLES:   
      ```
      sudo yum install -y perl-devel libcurl-devel             ### for RHEL only
      sudo zypper install -y perl libcurl-devel                ### for SLES only
@@ -97,12 +93,18 @@ _**General Notes:**_
      make  
      sudo make install  
      ```   
+
+     * Ubuntu :   
+     ```  
+     sudo apt-get install -y collectd
+     ```  
+
   * Configure `collectd.conf`   
-     * Edit `/etc/collectd/collectd.conf`(on Ubuntu), `/opt/collectd/etc/collectd.conf`(on RHEL and SLES) to enable network and web_http plugins
+     * Edit `/opt/collectd/etc/collectd.conf`(on RHEL and SLES) and `/etc/collectd/collectd.conf`(on Ubuntu) to enable network and web_http plugins
      ```   
      LoadPlugin network
      <Plugin network>
-       Server "prometheus.example.com" "25826"
+       Server "localhost" "25826"
      </Plugin>
 
      LoadPlugin write_http
@@ -116,15 +118,15 @@ _**General Notes:**_
      ```   
 
   * Start collectd service
+
+     * RHEL and SLES : 
+       ```
+       sudo /opt/collectd/sbin/collectd &  
+       ```  
      * Ubuntu :
        ```   
        sudo service collectd start
        ```
-
-     * RHEL : 
-       ```
-       sudo /opt/collectd/sbin/collectd &  
-       ```  
 
   * Restart collectd exporter service and open http://<ip_address>:9090 in your browser to access Web UI.
 
