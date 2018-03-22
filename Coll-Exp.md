@@ -89,62 +89,62 @@ _**General Notes:**_
   * Install collectd   
 
      * RHEL :    
-     ```shell
-     sudo yum install -y perl-devel libcurl-devel      
-     cd /<source_root>/
-     wget http://collectd.org/files/collectd-5.5.1.tar.gz   
-     tar -xvf collectd-5.5.1.tar.gz  
-     cd collectd-5.5.1  
-     ./configure
-     make  
-     sudo make install  
-     ```          
+      ```shell
+      sudo yum install -y perl-devel libcurl-devel      
+      cd /<source_root>/
+      wget http://collectd.org/files/collectd-5.5.1.tar.gz   
+      tar -xvf collectd-5.5.1.tar.gz  
+      cd collectd-5.5.1  
+      ./configure
+      make  
+      sudo make install  
+      ```          
      
      * SLES : 
-     ```shell
-     sudo zypper install -y perl libcurl-devel                
-     cd /<source_root>/
-     wget http://collectd.org/files/collectd-5.5.1.tar.gz   
-     tar -xvf collectd-5.5.1.tar.gz  
-     cd collectd-5.5.1  
-     ./configure
-     make  
-     sudo make install  
-     ```   
+      ```shell
+      sudo zypper install -y perl libcurl-devel                
+      cd /<source_root>/
+      wget http://collectd.org/files/collectd-5.5.1.tar.gz   
+      tar -xvf collectd-5.5.1.tar.gz  
+      cd collectd-5.5.1  
+      ./configure
+      make  
+      sudo make install  
+      ```   
 
      * Ubuntu :   
-     ```  
-     sudo apt-get install -y collectd
-     ```  
+      ```  
+      sudo apt-get install -y collectd
+      ```  
 
   * Configure `collectd.conf`   
-     * Edit `/opt/collectd/etc/collectd.conf`(on RHEL and SLES) and `/etc/collectd/collectd.conf`(on Ubuntu) to enable network and web_http plugins
-     ```   
-     LoadPlugin network
-     <Plugin network>
-       Server "localhost" "25826"
-     </Plugin>
+     * Edit `/opt/collectd/etc/collectd.conf`(on RHEL and SLES) and `/etc/collectd/collectd.conf`(on Ubuntu) to enable network and write_http plugins
+       ```   
+       LoadPlugin network
+       <Plugin network>
+         Server "localhost" "25826"
+       </Plugin>
 
-     LoadPlugin write_http
-     <Plugin write_http>
-       <Node "collectd_exporter">
-         URL "http://localhost:9103/collectd-post"
-         Format "JSON"
-         StoreRates false
-       </Node>
-     </Plugin>
-     ```   
+       LoadPlugin write_http
+       <Plugin write_http>
+         <Node "collectd_exporter">
+           URL "http://localhost:9103/collectd-post"
+           Format "JSON"
+           StoreRates false
+         </Node>
+       </Plugin>
+       ```   
 
   * Start collectd service
 
      * RHEL and SLES : 
-       ```
-       sudo /opt/collectd/sbin/collectd &  
-       ```  
+      ```
+      sudo /opt/collectd/sbin/collectd &  
+      ```  
      * Ubuntu :
-       ```   
-       sudo service collectd start
-       ```
+      ```   
+      sudo service collectd start
+      ```
 
   * Restart collectd exporter service and open http://<ip_address>:9090 in your browser to access Web UI.
 
