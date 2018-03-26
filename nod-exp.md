@@ -15,7 +15,7 @@ _**General Notes:**_
 #### 1.1) Install dependencies 
 * RHEL (7.3, 7.4)   
 
-        sudo yum install -y make cmake gcc wget tar git  
+        sudo yum install -y make cmake gcc wget tar git glibc-static  
 
 * SLES (12 SP2, 12 SP3)   
         
@@ -35,7 +35,9 @@ _**General Notes:**_
        chmod ugo+r go1.10.linux-s390x.tar.gz  
        sudo tar -C /usr/local -xzf go1.10.linux-s390x.tar.gz   
        export PATH=$PATH:/usr/local/go/bin  
-       cd /usr/bin  
+     ``` 
+     `cd` to the directory where `gcc` is installed, usually `/usr/bin`, then execute
+     ```
        sudo ln gcc s390x-linux-gnu-gcc   
      ```     
      
