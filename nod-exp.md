@@ -31,11 +31,13 @@ _**General Notes:**_
    * RHEL and SLES
      ```shell
        cd /<source_root>/  
-       wget https://storage.googleapis.com/golang/go1.9.2.linux-s390x.tar.gz  
-       chmod ugo+r go1.9.2.linux-s390x.tar.gz  
-       sudo tar -C /usr/local -xzf go1.9.2.linux-s390x.tar.gz   
-       
-     
+       wget https://storage.googleapis.com/golang/go1.10.linux-s390x.tar.gz 
+       chmod ugo+r go1.10.linux-s390x.tar.gz  
+       sudo tar -C /usr/local -xzf go1.10.linux-s390x.tar.gz   
+       export PATH=$PATH:/usr/local/go/bin  
+       cd /usr/bin  
+       sudo ln gcc s390x-linux-gnu-gcc   
+     ```     
      
    * Ubuntu 
       ```shell
