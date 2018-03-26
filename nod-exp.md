@@ -29,8 +29,13 @@ _**General Notes:**_
 * Go
    
    * RHEL and SLES
-      
-      * Refer [go](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go) recipe
+     ```shell
+       cd /<source_root>/  
+       wget https://storage.googleapis.com/golang/go1.9.2.linux-s390x.tar.gz  
+       chmod ugo+r go1.9.2.linux-s390x.tar.gz  
+       sudo tar -C /usr/local -xzf go1.9.2.linux-s390x.tar.gz   
+       
+     
      
    * Ubuntu 
       ```shell
