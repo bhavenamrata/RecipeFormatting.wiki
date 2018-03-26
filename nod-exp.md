@@ -1,4 +1,4 @@
-# Building collectd exporter  
+# Building Node exporter  
 
 The instructions provided below specify the steps to build [Node exporter](https://github.com/prometheus/node_exporter) version 0.15.2 on Linux on IBM Z for the following distributions:
 *	RHEL (7.3, 7.4)   
@@ -51,7 +51,7 @@ _**General Notes:**_
    ```
 ## Step 2: Download, build and configure
 
-#### 2.1) Download collectd exporter code and build
+#### 2.1) Download Node exporter code and build
 
    ```shell
       mkdir -p $GOPATH/src/github.com/prometheus
@@ -70,9 +70,9 @@ _**General Notes:**_
       
         ./node_exporter 
 
-#### 2.4) Integrate collectd exporter with Prometheus and collectd (Optional)  
+#### 2.4) Integrate Node exporter with Prometheus (Optional)  
 
-* Open ```http://<ip_address>:9103/metrics``` in your browser to access metrics exposed by collectd exporter.
+* Open ```http://<ip_address>:9100/metrics``` in your browser to access metrics exposed by Node exporter.
 * Follow below steps to view metrics via Prometheus:   
    * Refer [Prometheus](https://github.com/linux-on-ibm-z/docs/wiki/Building-Prometheus) recipe to build Prometheus and create `prometheus.yml` file.  
    * Edit `prometheus.yml` to append below lines before starting Prometheus.   
@@ -85,9 +85,6 @@ _**General Notes:**_
      ```
    * Access the Prometheus UI and click on the Graph tab to view the data scraped by Prometheus.
 
-* Restart collectd exporter service and open http://<ip_address>:9090 in your browser to access Web UI.
-
 ### References
-* https://github.com/prometheus/collectd_exporter   
+* https://github.com/prometheus/node_exporter   
 * https://prometheus.io/  
-* https://collectd.org/
