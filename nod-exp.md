@@ -55,9 +55,8 @@ _**General Notes:**_
 
    ```shell
       mkdir -p $GOPATH/src/github.com/prometheus
-      cd $GOPATH/src/github.com/prometheus
-      git config --global url."git://github.com/".insteadOf "https://github.com/"
-      git clone https://github.com/prometheus/node_exporter  
+      cd $GOPATH/src/github.com/prometheus  
+      git clone https://github.com/prometheus/node_exporter    
       cd node_exporter   
       git checkout v0.15.2  
       make build  
