@@ -19,7 +19,7 @@ _**General Notes:**_
 
 * SLES (12 SP2, 12 SP3)   
         
-        sudo zypper install -y make cmake gcc gcc-c++ wget tar git    
+        sudo zypper install -y make cmake gcc gcc-c++ wget tar git glibc-static    
 
 * Ubuntu (16.04, 17.10, 18.04)   
 
