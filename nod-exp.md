@@ -1,9 +1,15 @@
 # Building Node exporter  
 
+Below versions of Node exporter are available in respective distributions at the time of creation of these build instructions:
+
+* Ubuntu 16.04 has `0.11.0`
+* Ubuntu 17.10 has `0.14.0`
+* Ubuntu 18.04 has `0.15.2`
+
 The instructions provided below specify the steps to build [Node exporter](https://github.com/prometheus/node_exporter) version 0.15.2 on Linux on IBM Z for the following distributions:
 *	RHEL (7.3, 7.4)   
 *	SLES (12 SP2, 12 SP3) 
-*	Ubuntu (16.04, 17.10, 18.04)  
+*	Ubuntu (16.04, 17.10)  
 
 
 _**General Notes:**_   
@@ -21,7 +27,7 @@ _**General Notes:**_
         
         sudo zypper install -y make cmake gcc gcc-c++ wget tar git glibc-static    
 
-* Ubuntu (16.04, 17.10, 18.04)   
+* Ubuntu (16.04, 17.10)   
 
         sudo apt-get install -y make cmake gcc g++ wget tar git  
 
