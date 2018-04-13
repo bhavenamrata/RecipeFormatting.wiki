@@ -69,7 +69,7 @@ The instructions provided below specify the steps to build TensorFlow version 1.
 
   ```shell
   ./configure  
-  You have bazel 0.7.0- (@non-git) installed.  
+  You have bazel 0.10.0- (@non-git) installed.  
   Please specify the location of python. [Default is /usr/bin/python]:  
   Found possible Python library paths:  
     /usr/lib/python2.7/dist-packages  
@@ -114,11 +114,13 @@ The instructions provided below specify the steps to build TensorFlow version 1.
   ```  
 
 ##### 1.3.1)  Build without vectorization   
-
-  _**Note:**_   
-  _TensorFlow build will fail once with below error when compiling 'closure':_   
+    
+     bazel build -c opt  --incompatible_load_argument_is_label=false --incompatible_disallow_uncalled_set_constructor=false  //tensorflow/tools/pip_package:build_pip_package
+    
+  TensorFlow build will fail with below error when compiling 'closure' which gets downloaded as an external dependency during build:   
   `Closure Rules requires Bazel >=0.4.5 but was 0.10.0- (@non-git)`  
-  _Make changes as per below diff in `<user_home_dir>/.cache/bazel/_bazel_test/24685d064c07f7346b48c2d13ec3ad69/external/io_bazel_rules_closure/closure/repositories.bzl` and proceed with the build:_    
+  
+  Apply below patch in file `<user_home_dir>/.cache/bazel/_bazel_test/24685d064c07f7346b48c2d13ec3ad69/external/io_bazel_rules_closure/closure/repositories.bzl`:      
   ```diff  
   diff --git a/closure/repositories.bzl b/closure/repositories.bzl
   index a02bb94..4584f6c 100644
@@ -135,8 +137,10 @@ The instructions provided below specify the steps to build TensorFlow version 1.
      # MAINTAINERS
   ```  
 
-     bazel build -c opt  --incompatible_load_argument_is_label=false --incompatible_disallow_uncalled_set_constructor=false  //tensorflow/tools/pip_package:build_pip_package
-         
+  Restart the build:   
+     
+     bazel build -c opt  --incompatible_load_argument_is_label=false --incompatible_disallow_uncalled_set_constructor=false  //tensorflow/tools/pip_package:build_pip_package   
+        
 
 ##### 1.3.2)  Build with vectorization on z13 and higher (Optional)   
 
