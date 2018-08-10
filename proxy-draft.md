@@ -1,0 +1,309 @@
+# Building Istio Proxy
+
+The instructions provided below specify the steps to build [Istio Proxy](https://github.com/istio/proxy) version 1.0.0 on Linux on IBM Z for following distributions:
+
+* Ubuntu (16.04, 18.04)
+
+_**General Notes:**_ 	 
+  * _When following the steps below please use a standard permission user unless otherwise specified._
+  * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+
+
+## Step 1: Install dependencies
+
+* Ubuntu 16.04  
+	```
+	sudo apt-get update
+	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential realpath ninja-build clang-format-5.0   
+	```
+	
+	* Build GCC 6.3.0:  
+
+	```bash
+	cd /<source_root>/
+	wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
+	tar -xvzf gcc-6.3.0.tar.gz  
+	cd gcc-6.3.0/  
+	./contrib/download_prerequisites  
+	cd /<source_root>/  
+	mkdir gcc_build  
+	cd gcc_build/  
+	../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
+	make  
+	sudo make install  
+	export PATH=/opt/gcc/bin:$PATH  
+	sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
+	export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+	export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
+	sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /usr/lib/s390x-linux-gnu/libstdc++.so.6
+	export LD_LIBRARY_PATH='/opt/gcc/$LIB'
+	```	
+	* Build Cmake 3.7.2:
+	```bash
+	cd /<source_root>
+	wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
+	tar xzf cmake-3.7.2.tar.gz
+	cd cmake-3.7.2
+	./configure --prefix=/usr/local
+	make && sudo make install
+	```
+	
+	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
+	
+* Ubuntu 18.04  
+	```
+	sudo apt-get update
+	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential rsync clang g++-6 libgtk2.0-0 ninja-build clang-format-5.0  
+	sudo rm -rf /usr/bin/gcc /usr/bin/g++ /usr/bin/cc
+	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
+	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
+	sudo ln -sf /usr/bin/gcc /usr/bin/cc		
+	```
+		
+	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
+	
+	
+## Step 2: Build dependencies
+#### 2.1)  Build Bazel version 0.15.2
+
+* Download Bazel 
+  ```shell
+   cd /<source_root>/
+   mkdir bazel && cd bazel
+   wget https://github.com/bazelbuild/bazel/releases/download/0.15.2/bazel-0.15.2-dist.zip
+   unzip bazel-0.15.2-dist.zip
+   chmod -R +w .
+  ```
+
+* Build Bazel
+
+  ```shell
+  bash ./compile.sh
+  export PATH=$PATH:/<source_root>/bazel/output/
+  ```  
+
+  _**Note:** While building Bazel, if build fails with an error `java.lang.OutOfMemoryError: Java heap space `, add below java options in `scripts/bootstrap/compile.sh`:_  
+
+  ```diff  
+  @@ -114,7 +114,7 @@
+       cat "$paramfile" >&2
+     fi
+
+  -  run "${JAVAC}" -classpath "${classpath}" -sourcepath "${sourcepath}" \
+  +  run "${JAVAC}" -J-Xms1g -J-Xmx1g -classpath "${classpath}" -sourcepath "${sourcepath}" \
+         -d "${output}/classes" -source "$JAVA_VERSION" -target "$JAVA_VERSION" \
+         -encoding UTF-8 "@${paramfile}"  
+  ```  	
+  
+#### 2.2) Download Envoy
+
+```bash
+    cd /<source_root>/
+    git clone https://github.com/linux-on-ibm-z/envoy.git
+    cd envoy
+    git checkout envoy-istio-s390x    
+```
+	
+#### 2.3) Download BoringSSL
+```bash
+    cd /<source_root>/
+    git clone https://github.com/google/boringssl
+    cd boringssl && git reset --hard "372daf7042ffe3da1335743e7c93d78f1399aba7"
+```	
+* Edit file `/<source_root>/boringssl/src/CMakeLists.txt`:
+
+    ```diff    	
+	@@ -330,6 +330,8 @@ elseif (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "mips")  
+	 set(ARCH "generic")  
+	elseif (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "ppc64le")  
+	 set(ARCH "ppc64le")  
+	+elseif (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "s390x")  
+	+  set(ARCH "s390x")  
+	else()  
+ 	 message(FATAL_ERROR "Unknown processor:" ${CMAKE_SYSTEM_PROCESSOR})  
+	endif()  
+
+    ```
+* Edit file `/<source_root>/boringssl/src/include/openssl/base.h`:
+
+    ```diff    	
+	@@ -110,6 +110,8 @@ extern "C" {
+	 #define OPENSSL_32_BIT
+	 #elif defined(__myriad2__)
+	 #define OPENSSL_32_BIT
+	+#elif defined(__s390x__)
+	+#define OPENSSL_64_BIT
+	 #else
+	 // Note BoringSSL only supports standard 32-bit and 64-bit two's-complement,
+	 // little-endian architectures. Functions will not produce the correct answer
+    ```	
+
+## Step 3: Building Istio-proxy	
+#### 3.1) Download source code of Istio Proxy version 1.0.0-snapshot.0
+```bash
+    cd /<source_root>/
+    git clone https://github.com/istio/proxy.git
+    cd proxy && git checkout 1.0.0  
+```
+* Edit file `/<source_root>/proxy/WORKSPACE`:
+
+   _**Note:** Substitute for /<source_root>/ in the below diff._  
+
+    ```diff
+	@@ -28,14 +28,56 @@
+     name = "boringssl_crypto",
+     actual = "//external:ssl",
+	 )
+	+local_repository(
+	+    name = "boringssl",
+	+    path = "/<source_root>/boringssl",
+	+)
+	+
+	+bind(
+	+    name = "ssl",
+	+    actual = "@boringssl//:ssl",
+	+)
+
+	 # When updating envoy sha manually please update the sha in istio.deps file also
+	-ENVOY_SHA = "6d3d5d72986c2131a40268467c3ddcc57ef7bbc7"
+
+	-http_archive(
+	-    name = "envoy",
+	-    strip_prefix = "envoy-" + ENVOY_SHA,
+    -    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
+    -)
+	+local_repository(
+	+  name = "envoy",
+	+  path = "/<source_root>/envoy",
+	+)
+
+	 load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
+
+    ```
+	
+#### 3.2) Build Istio Proxy
+Proxy binaries should be built in both `debug` and `release` mode. Once the build completes, the binary file named `envoy` will be created at `/<source_root>/proxy/bazel-bin/src/envoy`. Take backup of the debug binary before proceeding with release mode.
+
+* In DEBUG mode
+```bash
+cd /<source_root>/proxy
+make build
+```
+
+* In RELEASE mode
+
+  * Edit file `/<source_root>/proxy/Makefile` as:  
+
+    * On Ubuntu 16.04  
+
+    ```diff
+    @@ -24,7 +24,7 @@
+    TAG ?=
+ 
+    build:
+-       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
++       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
+
+    # Build only envoy - fast
+    build_envoy:	
+    ```  
+
+    * On Ubuntu 18.04  
+    ```diff
+    @@ -24,7 +24,7 @@
+    TAG ?=
+ 
+    build:
+-       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
++       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
+
+    # Build only envoy - fast
+    build_envoy:	
+    ```
+ 
+  * Build Proxy 
+  
+```bash
+cd /<source_root>/proxy
+make build
+```
+
+_**Note:** Build will fail with protobuf related error. Edit files_
+* `$HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`
+* `$HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build.  
+ 
+
+```diff
+@@ -146,6 +146,13 @@
+   return __atomic_load_n(ptr, __ATOMIC_RELAXED);
+ }    
+
++inline Atomic64 Release_CompareAndSwap(volatile Atomic64* ptr,
++                                       Atomic64 old_value,
++                                       Atomic64 new_value) {
++  __atomic_compare_exchange_n(ptr, &old_value, new_value, false,
++                              __ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
++  return old_value;
++}
+ #endif // defined(__LP64__)
+
+ }  // namespace internal  
+```
+	
+_**Note:** Build might fail with following error. Rerun the build without doing make clean._  
+```bash
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:26:5:
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:27:5: Timed out; also encountered an error while attempting to retrieve output.
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:28:5: External dep build exited with return code: 256.
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:30:9:  External dependency build failed, check above log for errors and ensure all prerequisites at https://github.com/envoyproxy/envoy/blob/master/bazel/README.md#quick-start-bazel-build-for-developers are met.
+ERROR: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:232:13: no such package '@envoy_deps//': External dep build failed and referenced by '//external:tcmalloc_and_profiler'.
+ERROR: Analysis of target '//src/envoy/auth:envoy' failed; build aborted: Loading failed.
+INFO: Elapsed time: 697.338s
+Makefile:25: recipe for target 'build' failed
+make: *** [build] Error 1
+```
+
+_**Note:** While building Istio Proxy, if build fails with an error `java.lang.OutOfMemoryError: Java heap space`, add below options in `/<source_root>/proxy/Makefile`:_  
+
+  ```diff
+  build:
+  -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
+  +       @bazel $(BAZEL_STARTUP_ARGS) --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx2g"  build $(BAZEL_BUILD_ARGS) //...
+  ```  	
+
+## Step 4:  Execute Test Suite (Optional)
+
+* Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
+
+   ```diff 	
+   @@ -34,7 +34,7 @@ clean:
+           @bazel clean
+
+    test:
+   -       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
+   +       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
+
+    test_asan:
+           CC=clang-5.0 CXX=clang++-5.0 bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) --config=clang-asan //...
+   ```
+
+* Run the test suite
+   ```bash
+   cd /<source_root>/proxy
+   make test
+   ```
+
+_**Note:** Below test failures are seen on IBM Z platform:_
+```
+//src/envoy/http/jwt_auth:http_filter_integration_test 
+//src/envoy/http/authn:authenticator_base_test  
+//src/envoy/http/authn:authn_utils_test 
+//src/envoy/http/authn:http_filter_integration_test
+//src/envoy/http/jwt_auth:jwt_authenticator_test
+//src/envoy/http/jwt_auth:jwt_test 
+//src/istio/mixerclient:referenced_test  
+```
+## References:
+   https://github.com/istio/proxy
+   https://github.com/istio/istio/wiki/Dev-Guide
