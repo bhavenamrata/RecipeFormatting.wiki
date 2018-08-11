@@ -14,53 +14,48 @@ _**General Notes:**_
 * Ubuntu 16.04  
 	```
 	sudo apt-get update
-	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential realpath ninja-build clang-format-5.0   
+	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential realpath ninja-build clang-format-5.0  
 	```
 	
-	* Build GCC 6.3.0:  
+		* Build GCC 6.3.0:  
 
-	```bash
-	cd /<source_root>/
-	wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
-	tar -xvzf gcc-6.3.0.tar.gz  
-	cd gcc-6.3.0/  
-	./contrib/download_prerequisites  
-	cd /<source_root>/  
-	mkdir gcc_build  
-	cd gcc_build/  
-	../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
-	make  
-	sudo make install  
-	export PATH=/opt/gcc/bin:$PATH  
-	sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
-	export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-	export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
-	sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /usr/lib/s390x-linux-gnu/libstdc++.so.6
-	export LD_LIBRARY_PATH='/opt/gcc/$LIB'
-	```	
-	* Build Cmake 3.7.2:
-	```bash
-	cd /<source_root>
-	wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
-	tar xzf cmake-3.7.2.tar.gz
-	cd cmake-3.7.2
-	./configure --prefix=/usr/local
-	make && sudo make install
-	```
+		```bash
+		cd /<source_root>/
+		wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
+		tar -xvzf gcc-6.3.0.tar.gz  
+		cd gcc-6.3.0/  
+		./contrib/download_prerequisites  
+		cd /<source_root>/  
+		mkdir gcc_build  
+		cd gcc_build/  
+		../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
+		make  
+		sudo make install  
+		export PATH=/opt/gcc/bin:$PATH  
+		sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
+		export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+		export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
+		sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /usr/lib/s390x-linux-gnu/libstdc++.so.6
+		export LD_LIBRARY_PATH='/opt/gcc/$LIB'
+		```	
 	
 	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
 	
 * Ubuntu 18.04  
 	```
 	sudo apt-get update
-	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential rsync clang g++-6 libgtk2.0-0 ninja-build clang-format-5.0  
+	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential rsync clang g++-6 libgtk2.0-0
 	sudo rm -rf /usr/bin/gcc /usr/bin/g++ /usr/bin/cc
 	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
 	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
 	sudo ln -sf /usr/bin/gcc /usr/bin/cc		
 	```
 		
-	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
+	* Install Go: 
+    ```  
+    sudo apt-get install -y golang-1.10
+    export PATH=/usr/lib/go-1.10/bin:$PATH	
+	```   
 	
 	
 ## Step 2: Build dependencies
@@ -139,7 +134,7 @@ _**General Notes:**_
     ```	
 
 ## Step 3: Building Istio-proxy	
-#### 3.1) Download source code of Istio Proxy version 1.0.0-snapshot.0
+#### 3.1) Download source code of Istio Proxy version 1.0.0  
 ```bash
     cd /<source_root>/
     git clone https://github.com/istio/proxy.git
@@ -192,37 +187,20 @@ make build
 
 * In RELEASE mode
 
-  * Edit file `/<source_root>/proxy/Makefile` as:  
+ Edit file `/<source_root>/proxy/Makefile` as:
 
-    * On Ubuntu 16.04  
-
-    ```diff
-    @@ -24,7 +24,7 @@
-    TAG ?=
+  ```diff
+@@ -24,7 +24,7 @@
+ TAG ?=
  
-    build:
+ build:
 -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
 +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
 
-    # Build only envoy - fast
-    build_envoy:	
-    ```  
+ # Build only envoy - fast
+ build_envoy:	
+```
 
-    * On Ubuntu 18.04  
-    ```diff
-    @@ -24,7 +24,7 @@
-    TAG ?=
- 
-    build:
--       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
-+       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
-
-    # Build only envoy - fast
-    build_envoy:	
-    ```
- 
-  * Build Proxy 
-  
 ```bash
 cd /<source_root>/proxy
 make build
