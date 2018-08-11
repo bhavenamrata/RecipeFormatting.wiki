@@ -14,7 +14,7 @@ _**General Notes:**_
 * Ubuntu 16.04  
 	```
 	sudo apt-get update
-	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential realpath ninja-build clang-format-5.0  
+	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake curl wget build-essential realpath ninja-build clang-format-5.0  
 	```
 	
 		* Build GCC 6.3.0:  
@@ -44,7 +44,7 @@ _**General Notes:**_
 * Ubuntu 18.04  
 	```
 	sudo apt-get update
-	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential rsync clang g++-6 libgtk2.0-0
+	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake curl wget build-essential rsync clang g++-6 libgtk2.0-0 ninja-build clang-format-5.0  
 	sudo rm -rf /usr/bin/gcc /usr/bin/g++ /usr/bin/cc
 	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
 	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
