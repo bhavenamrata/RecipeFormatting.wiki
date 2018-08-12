@@ -187,60 +187,43 @@ make build
 
 * In RELEASE mode
 
- Edit file `/<source_root>/proxy/Makefile` as:
-
-  ```diff
-@@ -24,7 +24,7 @@
- TAG ?=
+  * Edit file `/<source_root>/proxy/Makefile` as:  
+  
+    * On Ubuntu 16.04  
+    
+    ```diff  
+    @@ -24,7 +24,7 @@  
+    TAG ?=  
  
- build:
--       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
-+       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
+    build:  
+    -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
+    +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...  
 
- # Build only envoy - fast
- build_envoy:	
-```
+    # Build only envoy - fast  
+    build_envoy:	  
+    ```  
 
-```bash
-cd /<source_root>/proxy
-make build
-```
-
-_**Note:** Build will fail with protobuf related error. Edit files_
-* `$HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`
-* `$HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build.  
- 
-
-```diff
-@@ -146,6 +146,13 @@
-   return __atomic_load_n(ptr, __ATOMIC_RELAXED);
- }    
-
-+inline Atomic64 Release_CompareAndSwap(volatile Atomic64* ptr,
-+                                       Atomic64 old_value,
-+                                       Atomic64 new_value) {
-+  __atomic_compare_exchange_n(ptr, &old_value, new_value, false,
-+                              __ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
-+  return old_value;
-+}
- #endif // defined(__LP64__)
-
- }  // namespace internal  
-```
+    * On Ubuntu 18.04   
 	
-_**Note:** Build might fail with following error. Rerun the build without doing make clean._  
-```bash
-DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
-DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:26:5:
-DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:27:5: Timed out; also encountered an error while attempting to retrieve output.
-DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:28:5: External dep build exited with return code: 256.
-DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:30:9:  External dependency build failed, check above log for errors and ensure all prerequisites at https://github.com/envoyproxy/envoy/blob/master/bazel/README.md#quick-start-bazel-build-for-developers are met.
-ERROR: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:232:13: no such package '@envoy_deps//': External dep build failed and referenced by '//external:tcmalloc_and_profiler'.
-ERROR: Analysis of target '//src/envoy/auth:envoy' failed; build aborted: Loading failed.
-INFO: Elapsed time: 697.338s
-Makefile:25: recipe for target 'build' failed
-make: *** [build] Error 1
-```
+	```diff  
+    @@ -24,7 +24,7 @@  
+    TAG ?=  
+ 
+    build:  
+    -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
+    +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...  
+
+    # Build only envoy - fast  
+    build_envoy:	 
+    ```  
+
+	
+  * Build Proxy   
+	
+  ```bash
+  cd /<source_root>/proxy
+  make build
+  ```
 
 _**Note:** While building Istio Proxy, if build fails with an error `java.lang.OutOfMemoryError: Java heap space`, add below options in `/<source_root>/proxy/Makefile`:_  
 
@@ -283,5 +266,5 @@ _**Note:** Below test failures are seen on IBM Z platform:_
 //src/istio/mixerclient:referenced_test  
 ```
 ## References:
-   https://github.com/istio/proxy
+   https://github.com/istio/proxy  
    https://github.com/istio/istio/wiki/Dev-Guide
