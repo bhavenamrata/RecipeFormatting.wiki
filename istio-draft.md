@@ -9,7 +9,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
 * _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
 ### Prerequisites:
-* Istio Proxy  -- Instructions for building Istio Proxy can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-Proxy)
+* Istio Proxy  -- Instructions for building Istio Proxy provided
 * Helm -- Instructions for building Helm can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm)
 
 ## Step 1: Install the dependencies
