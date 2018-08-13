@@ -15,29 +15,29 @@ _**General Notes:**_
 	```
 	sudo apt-get update
 	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake curl wget build-essential realpath ninja-build clang-format-5.0  
-	```
+	```  
 	
-		* Build GCC 6.3.0:  
+	* Build GCC 6.3.0:  
 
-		```bash
-		cd /<source_root>/
-		wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
-		tar -xvzf gcc-6.3.0.tar.gz  
-		cd gcc-6.3.0/  
-		./contrib/download_prerequisites  
-		cd /<source_root>/  
-		mkdir gcc_build  
-		cd gcc_build/  
-		../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
-		make  
-		sudo make install  
-		export PATH=/opt/gcc/bin:$PATH  
-		sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
-		export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-		export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
-		sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /usr/lib/s390x-linux-gnu/libstdc++.so.6
-		export LD_LIBRARY_PATH='/opt/gcc/$LIB'
-		```	
+	```bash
+	cd /<source_root>/
+	wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
+	tar -xvzf gcc-6.3.0.tar.gz  
+	cd gcc-6.3.0/  
+	./contrib/download_prerequisites  
+	cd /<source_root>/  
+	mkdir gcc_build  
+	cd gcc_build/  
+	../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
+	make  
+	sudo make install  
+	export PATH=/opt/gcc/bin:$PATH  
+	sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
+	export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+	export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
+	sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /usr/lib/s390x-linux-gnu/libstdc++.so.6
+	export LD_LIBRARY_PATH='/opt/gcc/$LIB'
+	```	
 	
 	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
 	
@@ -90,21 +90,23 @@ _**General Notes:**_
          -encoding UTF-8 "@${paramfile}"  
   ```  	
   
-#### 2.2) Download Envoy
+#### 2.2) Download Envoy  
 
-```bash
-    cd /<source_root>/
-    git clone https://github.com/linux-on-ibm-z/envoy.git
-    cd envoy
-    git checkout envoy-istio-s390x    
-```
+   ```bash   
+    cd /<source_root>/  
+    git clone https://github.com/linux-on-ibm-z/envoy.git  
+    cd envoy  
+    git checkout envoy-istio-s390x      
+   ```    
 	
-#### 2.3) Download BoringSSL
-```bash
-    cd /<source_root>/
-    git clone https://github.com/google/boringssl
-    cd boringssl && git reset --hard "372daf7042ffe3da1335743e7c93d78f1399aba7"
-```	
+#### 2.3) Download BoringSSL  
+
+   ```bash    
+    cd /<source_root>/  
+    git clone https://github.com/google/boringssl  
+    cd boringssl && git reset --hard "372daf7042ffe3da1335743e7c93d78f1399aba7"  
+   ```	    
+	
 * Edit file `/<source_root>/boringssl/src/CMakeLists.txt`:
 
     ```diff    	
@@ -135,11 +137,13 @@ _**General Notes:**_
 
 ## Step 3: Building Istio-proxy	
 #### 3.1) Download source code of Istio Proxy version 1.0.0  
-```bash
+
+   ```bash
     cd /<source_root>/
     git clone https://github.com/istio/proxy.git
     cd proxy && git checkout 1.0.0  
-```
+   ```
+
 * Edit file `/<source_root>/proxy/WORKSPACE`:
 
    _**Note:** Substitute for /<source_root>/ in the below diff._  
@@ -177,53 +181,53 @@ _**General Notes:**_
     ```
 	
 #### 3.2) Build Istio Proxy
-Proxy binaries should be built in both `debug` and `release` mode. Once the build completes, the binary file named `envoy` will be created at `/<source_root>/proxy/bazel-bin/src/envoy`. Take backup of the debug binary before proceeding with release mode.
+Proxy binaries should be built in both `debug` and `release` mode. Once the build completes, the binary file named `envoy` will be created under `/<source_root>/proxy/bazel-bin/src/envoy/`. Take backup of the debug binary before proceeding with release mode.
 
 * In DEBUG mode
-```bash
-cd /<source_root>/proxy
-make build
-```
+    ```bash
+    cd /<source_root>/proxy
+    make build
+    ```
 
 * In RELEASE mode
 
-  * Edit file `/<source_root>/proxy/Makefile` as:  
+    * Edit file `/<source_root>/proxy/Makefile` as:  
   
-    * On Ubuntu 16.04  
+        * On Ubuntu 16.04  
     
-    ```diff  
-    @@ -24,7 +24,7 @@  
-    TAG ?=  
+        ```diff    
+        @@ -24,7 +24,7 @@    
+        TAG ?=    
  
-    build:  
-    -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
-    +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...  
-
-    # Build only envoy - fast  
-    build_envoy:	  
-    ```  
-
-    * On Ubuntu 18.04   
-	
-	```diff  
-    @@ -24,7 +24,7 @@  
-    TAG ?=  
+        build:  
+        -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...    
+        +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...    
  
-    build:  
-    -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
-    +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...  
+        # Build only envoy - fast    
+        build_envoy:	    
+        ```     
 
-    # Build only envoy - fast  
-    build_envoy:	 
-    ```  
+        * On Ubuntu 18.04   
+	
+        ```diff  
+        @@ -24,7 +24,7 @@  
+        TAG ?=  
+ 
+		build:  
+        -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
+        +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...  
+
+        # Build only envoy - fast  
+        build_envoy:	 
+        ```  
 
 	
-  * Build Proxy   
+    * Build Proxy   
 	
-  ```bash
-  cd /<source_root>/proxy
-  make build
-  ```
+       ```bash
+       cd /<source_root>/proxy
+       make build
+       ```
 
 _**Note:** While building Istio Proxy, if build fails with an error `java.lang.OutOfMemoryError: Java heap space`, add below options in `/<source_root>/proxy/Makefile`:_  
 
