@@ -97,7 +97,65 @@ The instructions provided below specify the steps to build [Istio](https://githu
  fi
 ``` 	
 	
-#### 2.4) Build Istio
+#### 2.4) Edit below files as per changes mentioned:
+	
+* `$GOPATH/src/istio.io/istio/vendor/go4.org/reflectutil/swapper_safe.go`   
+	
+```diff
+@@ -2,7 +2,7 @@  
+ // Use of this source code is governed by a BSD-style  
+ // license that can be found in the LICENSE file.  
+
+-// +build js appengine safe ppc64 ppc64le arm64 mips mipsle mips64 mips64le  
++// +build js appengine safe ppc64 ppc64le arm64 mips mipsle mips64 mips64le s390x  
+
+ package reflectutil   
+```   
+
+* `$GOPATH/src/istio.io/istio/vendor/go4.org/reflectutil/swapper_unsafe.go`    
+
+```diff
+@@ -2,7 +2,7 @@  
+ // Use of this source code is governed by a BSD-style  
+ // license that can be found in the LICENSE file.  
+
+-// +build !ppc64,!ppc64le,!arm64,!mips,!mipsle,!mips64,!mips64le  
++// +build !ppc64,!ppc64le,!arm64,!mips,!mipsle,!mips64,!mips64le,!s390x   
+ // +build !js,!appengine,!safe  
+
+ package reflectutil     
+```   
+
+* `$GOPATH/src/istio.io/istio/vendor/go4.org/reflectutil/swapper_unsafe_14.go`     
+	
+```diff
+@@ -2,7 +2,7 @@   
+ // Use of this source code is governed by a BSD-style   
+ // license that can be found in the LICENSE file.  
+
+-// +build !ppc64,!ppc64le,!arm64,!mips,!mipsle,!mips64,!mips64le  
++// +build !ppc64,!ppc64le,!arm64,!mips,!mipsle,!mips64,!mips64le,!s390x  
+ // +build !go1.5,!js,!appengine,!safe  
+
+ package reflectutil  
+```  
+
+* `$GOPATH/src/istio.io/istio/vendor/go4.org/reflectutil/swapper_unsafe_15.go`   
+	
+```diff
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style  
+ // license that can be found in the LICENSE file.  
+
+-// +build !ppc64,!ppc64le,!arm64,!mips,!mipsle,!mips64,!mips64le  
++// +build !ppc64,!ppc64le,!arm64,!mips,!mipsle,!mips64,!mips64le,!s390x  
+ // +build go1.5,!js,!appengine,!safe  
+ 
+ package reflectutil  
+```  
+
+	
+#### 2.5) Build Istio
 
   ```bash
   cd $GOPATH/src/istio.io/istio
@@ -124,7 +182,7 @@ _**Note:** Perform below steps as `root` user_
    *   mixer/test/spybackend
 
 * Below Test Cases fail on x86 too:
-	*   mixer/pkg/config/store   
+    *   mixer/pkg/config/store   
     *   mixer/test/client/istio_authn_origin_jwt_bound_origin  
     *   mixer/test/client/istio_authn_origin_jwt_bound_peer  
     *   mixer/test/client/istio_authn_peer_jwt_bound_peer  
