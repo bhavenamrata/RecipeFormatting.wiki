@@ -149,35 +149,34 @@ _**General Notes:**_
    _**Note:** Substitute for /<source_root>/ in the below diff._  
 
     ```diff
-	@@ -28,14 +28,56 @@
+	@@ -28,14 +28,20 @@ bind(
      name = "boringssl_crypto",
      actual = "//external:ssl",
-	 )
+	)
 	+local_repository(
 	+    name = "boringssl",
 	+    path = "/<source_root>/boringssl",
 	+)
-	+
+	
+	-# When updating envoy sha manually please update the sha in istio.deps file also
+	-ENVOY_SHA = "280baee6dc45e48a4bf38ac03d32711fe5eaeee1"
 	+bind(
 	+    name = "ssl",
 	+    actual = "@boringssl//:ssl",
 	+)
-
-	 # When updating envoy sha manually please update the sha in istio.deps file also
-	-ENVOY_SHA = "6d3d5d72986c2131a40268467c3ddcc57ef7bbc7"
-
+	
 	-http_archive(
 	-    name = "envoy",
 	-    strip_prefix = "envoy-" + ENVOY_SHA,
-    -    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
-    -)
+	-    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
+	+# When updating envoy sha manually please update the sha in istio.deps file also
 	+local_repository(
 	+  name = "envoy",
 	+  path = "/<source_root>/envoy",
-	+)
-
-	 load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
-
+	)
+	
+	load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
+	
     ```
 	
 #### 3.2) Build Istio Proxy
@@ -215,7 +214,7 @@ Proxy binaries should be built in both `debug` and `release` mode. Once the buil
  
 		build:  
         -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
-        +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...  
+        +       @bazel $(BAZEL_STARTUP_ARGS) build -c opt --copt="-fno-strict-aliasing" --cxxopt="-fno-strict-aliasing"  $(BAZEL_BUILD_ARGS) //...  
 
         # Build only envoy - fast  
         build_envoy:	 
@@ -229,7 +228,7 @@ Proxy binaries should be built in both `debug` and `release` mode. Once the buil
        make build
        ```
 
-_**Note:** While building Istio Proxy, if build fails with an error `java.lang.OutOfMemoryError: Java heap space`, add below options in `/<source_root>/proxy/Makefile`:_  
+       _**Note:** While building Istio Proxy, if build fails with an error `java.lang.OutOfMemoryError: Java heap space`, add below options in `/<source_root>/proxy/Makefile`:_  
 
   ```diff
   build:
@@ -259,16 +258,17 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
    make test
    ```
 
-_**Note:** Below test failures are seen on IBM Z platform:_
-```
-//src/envoy/http/jwt_auth:http_filter_integration_test 
-//src/envoy/http/authn:authenticator_base_test  
-//src/envoy/http/authn:authn_utils_test 
-//src/envoy/http/authn:http_filter_integration_test
-//src/envoy/http/jwt_auth:jwt_authenticator_test
-//src/envoy/http/jwt_auth:jwt_test 
-//src/istio/mixerclient:referenced_test  
-```
+   _**Note:** Below test failures are seen on IBM Z platform:_
+   ```
+   //src/envoy/http/jwt_auth:http_filter_integration_test 
+   //src/envoy/http/authn:authenticator_base_test  
+   //src/envoy/http/authn:authn_utils_test 
+   //src/envoy/http/authn:http_filter_integration_test
+   //src/envoy/http/jwt_auth:jwt_authenticator_test
+   //src/envoy/http/jwt_auth:jwt_test 
+   //src/istio/mixerclient:referenced_test  
+   ```  
+   
 ## References:
    https://github.com/istio/proxy  
    https://github.com/istio/istio/wiki/Dev-Guide
