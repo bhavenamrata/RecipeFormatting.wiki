@@ -1,8 +1,9 @@
 # Building Istio Proxy
 
-The instructions provided below specify the steps to build [Istio Proxy](https://github.com/istio/proxy) version 1.0.0 on Linux on IBM Z for following distributions:
+The DRAFT instructions provided below specify the steps to build [Istio Proxy](https://github.com/istio/proxy) version 1.0.0 on Linux on IBM Z for following distributions:
 
-* Ubuntu (16.04, 18.04)
+* SLES 12 SP3
+* Ubuntu (16.04, 18.04)  
 
 _**General Notes:**_ 	 
   * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -10,6 +11,14 @@ _**General Notes:**_
 
 
 ## Step 1: Install dependencies
+
+* SLES 12 SP3  
+    ```
+	sudo zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git pkg-config zip unzip python libtool automake cmake zlib-devel gcc6 gcc6-c++ binutils-devel patch which
+	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
+	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
+	sudo ln -sf /usr/bin/gcc /usr/bin/cc
+	```   	
 
 * Ubuntu 16.04  
 	```
@@ -90,7 +99,18 @@ _**General Notes:**_
          -encoding UTF-8 "@${paramfile}"  
   ```  	
   
-#### 2.2) Download Envoy  
+#### 2.2) Build Ninja (Only on RHEL and SLES)    
+
+   ```bash   
+    cd /<source_root>/  
+    git clone git://github.com/ninja-build/ninja.git && cd ninja
+    git checkout v1.8.2
+    ./configure.py --bootstrap
+    export PATH=$PATH:/home/test/ninja/
+    ninja --version       
+   ```    
+   
+#### 2.3) Download Envoy  
 
    ```bash   
     cd /<source_root>/  
@@ -99,7 +119,7 @@ _**General Notes:**_
     git checkout envoy-istio-s390x      
    ```    
 	
-#### 2.3) Download BoringSSL  
+#### 2.4) Download BoringSSL  
 
    ```bash    
     cd /<source_root>/  
