@@ -14,7 +14,7 @@ _**General Notes:**_
 
 * SLES 12 SP3  
     ```
-	sudo zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git pkg-config zip unzip python libtool automake cmake zlib-devel gcc6 gcc6-c++ binutils-devel patch which
+	sudo zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git pkg-config zip unzip python libtool automake cmake zlib-devel gcc6 gcc6-c++ binutils-devel patch which curl   
 	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
 	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
 	sudo ln -sf /usr/bin/gcc /usr/bin/cc
