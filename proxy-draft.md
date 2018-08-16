@@ -202,11 +202,38 @@ _**General Notes:**_
 #### 3.2) Build Istio Proxy
 Proxy binaries should be built in both `debug` and `release` mode. Once the build completes, the binary file named `envoy` will be created under `/<source_root>/proxy/bazel-bin/src/envoy/`. Take backup of the debug binary before proceeding with release mode.
 
-* In DEBUG mode
+* In DEBUG mode  
+
+	* On Ubuntu and RHEL  
+	
     ```bash
     cd /<source_root>/proxy
     make build
-    ```
+    ```  
+	
+	* On SLES 12 SP3 
+	
+		* Edit file `/<source_root>/proxy/Makefile` as:  
+		   
+        ```diff     
+        @@ -24,7 +24,7 @@ HUB ?=  
+        TAG ?=  
+
+        build:  
+        -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...  
+        +       @bazel $(BAZEL_STARTUP_ARGS) build --copt "-DENVOY_IGNORE_GLIBCXX_USE_CXX11_ABI_ERROR=1" $(BAZEL_BUILD_ARGS) //...  
+
+        # Build only envoy - fast  
+        build_envoy:    
+        ```  
+		
+		* Build Proxy
+ 
+		```bash
+		cd /<source_root>/proxy
+		make build
+		```   
+	
 
 * In RELEASE mode
 
