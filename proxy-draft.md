@@ -20,6 +20,8 @@ _**General Notes:**_
 	sudo ln -sf /usr/bin/gcc /usr/bin/cc
 	```   	
 
+	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
+	
 * Ubuntu 16.04  
 	```
 	sudo apt-get update
@@ -106,7 +108,7 @@ _**General Notes:**_
     git clone git://github.com/ninja-build/ninja.git && cd ninja
     git checkout v1.8.2
     ./configure.py --bootstrap
-    export PATH=$PATH:/home/test/ninja/
+    export PATH=$PATH:/<source_root>/ninja/
     ninja --version       
    ```    
    
