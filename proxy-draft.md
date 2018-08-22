@@ -289,6 +289,7 @@ Proxy binaries should be built in both `debug` and `release` mode. Once the buil
 
 * Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
 
+ * On Ubuntu and RHEL   
    ```diff 	
    @@ -34,7 +34,7 @@ clean:
            @bazel clean
@@ -296,6 +297,20 @@ Proxy binaries should be built in both `debug` and `release` mode. Once the buil
     test:
    -       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
    +       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
+
+    test_asan:
+           CC=clang-5.0 CXX=clang++-5.0 bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) --config=clang-asan //...
+   ```
+   
+ * On SLES 12 SP3   
+
+   ```diff 	
+   @@ -34,7 +34,7 @@ clean:
+           @bazel clean
+
+    test:
+   -       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
+   +       bazel $(BAZEL_STARTUP_ARGS) test --copt "-DENVOY_IGNORE_GLIBCXX_USE_CXX11_ABI_ERROR=1" $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
 
     test_asan:
            CC=clang-5.0 CXX=clang++-5.0 bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) --config=clang-asan //...
