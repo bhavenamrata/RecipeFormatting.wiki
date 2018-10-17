@@ -1,7 +1,9 @@
  # Building Istio
 
-The instructions provided below specify the steps to build [Istio](https://github.com/istio/istio) version 1.0.0 on Linux on IBM Z for following distributions:
+The DRAFT instructions provided below specify the steps to build [Istio](https://github.com/istio/istio) version 1.0.2 on Linux on IBM Z for following distributions:
 
+* RHEL (7.3, 7.4, 7.5)  
+* SLES (12 SP3, 15)
 * Ubuntu (16.04, 18.04)
 
 ### _**General Note:**_
@@ -9,31 +11,51 @@ The instructions provided below specify the steps to build [Istio](https://githu
 * _A directory /<source_root>/ will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
 ### Prerequisites:
-* Istio Proxy  -- Instructions for building Istio Proxy provided
+* Istio Proxy  -- Instructions for building Istio Proxy provided [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-Proxy)
 * Helm -- Instructions for building Helm can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm)
 
-## Step 1: Install the dependencies
- 
+## Step 1: Install the dependencies  
+
+* RHEL (7.3, 7.4, 7.5)
+  ```bash
+  sudo yum install -y wget tar make zip unzip git vim gcc gcc-c++ binutils-devel bzip2 which java-1.8.0-openjdk java-1.8.0-openjdk-devel automake autoconf libtool zlib pkgconfig zlib-devel curl bison libcurl-devel
+  ```
+  * Docker -- Instructions for installation of Docker for Rhel (7.3, 7.4, 7.5) can be found [here](https://docs.docker.com/install/linux/docker-ce/binaries/#install-static-binaries).
+
+* SLES (12 SP3, 15)
+  ```bash  
+   zypper install -y wget tar make zip unzip git vim gcc gcc-c++ binutils-devel bzip2 glibc-devel makeinfo zlib-devel curl which java-1_8_0-openjdk-devel automake autoconf libtool zlib pkg-config libcurl-devel   
+   ```
+  * Docker -- Instructions for installation of Docker for SLES can be found [here](https://docs.docker.com/install/linux/docker-ce/binaries/#install-static-binaries).
+
 * Ubuntu 16.04  
   ```bash
    apt-get update  
-   apt-get install -y pkg-config zip gcc g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl openjdk-8-jdk libcurl3-dev bzip2  
+   apt-get install -y pkg-config zip gcc g++ tar zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl openjdk-8-jdk libcurl3-dev bzip2  
   
-  ```
-  * Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
+  ```	
+  * Docker -- Instructions for installation of Docker for Ubuntu 16.04 can be found [here](https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-using-the-repository).
   
 * Ubuntu 18.04
   ```bash
    apt-get update  
    apt-get install -y pkg-config zip gcc g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl openjdk-8-jdk libcurl3-dev bzip2  
   ```
-  
-  * Install Go: 
-  ```  
-   apt-get install -y golang-1.10
-   export PATH=/usr/lib/go-1.10/bin:$PATH	
-  ```   
+  * Docker -- Instructions for installation of Docker for Ubuntu 18.04 can be found [here](https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-using-the-repository).
+
+_**Note:**_ Docker-ce versions between 17.06 and 18.02 have a known [issue](https://github.com/docker/for-linux/issues/238) on IBM Z. This has been fixed in version 18.03, refer to docker release [link](https://github.com/docker/docker-ce/releases) for most up to date information on which another version might contain this fix.
  
+ 
+* Install Go - v1.10.2 
+ 
+    ```  
+    cd /<source_root>/
+    wget https://storage.googleapis.com/golang/go1.10.2.linux-s390x.tar.gz
+    tar -xzf go1.10.2.linux-s390x.tar.gz
+    export PATH=/<source_root>/go/bin:$PATH
+    export GOROOT=/<source_root>/go
+    go version
+    ``` 
 
 ## Step 2: Download, configure and build Istio
 
@@ -44,7 +66,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
   mkdir -p $GOPATH/src/istio.io && cd $GOPATH/src/istio.io
   git clone https://github.com/istio/istio.git
   cd istio
-  git checkout 1.0.0
+  git checkout 1.0.2
   ```
 
 #### 2.2)  Edit `$GOPATH/src/istio.io/istio/bin/init.sh` file to refer to local Envoy binaries:
@@ -168,7 +190,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
 #### 3.1) Prerequisites  
 
-  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes server binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.9.md#server-binaries). At the time of creation of these build instructions Istio was verified using kubeadm v1.9.9.
+  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes server binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.9.md#server-binaries). At the time of creation of these build instructions Istio was verified using kubeadm v1.11.0.
   * Start kubernetes cluster using `kubeadm init --pod-network-cidr=10.244.0.0/16`
 
 #### 3.2) Run the test cases
@@ -180,18 +202,19 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
  _**Note:**_ 
 
-* Below Test Case is currently failing 
-   *   mixer/test/spybackend
-
-* Below Test Cases fail on x86 too:
-    *   mixer/pkg/config/store   
+* Below Test Cases are currently failing: 
+    *   mixer/test/spybackend
     *   mixer/test/client/istio_authn_origin_jwt_bound_origin  
     *   mixer/test/client/istio_authn_origin_jwt_bound_peer  
     *   mixer/test/client/istio_authn_peer_jwt_bound_peer  
 
+* Below Test Cases fails on x86 too:
+    *   mixer/pkg/config/store   
+	*   security/pkg/pki/ca
+
 ## Step 4: Istio Integration 
       
-  *  Istio with Kubernetes steps provided
+  *  [Istio with Kubernetes](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-with-Kubernetes) 
    
 ## Reference
 https://istio.io/
