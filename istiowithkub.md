@@ -115,7 +115,7 @@ export PATH=$PATH:$GOPATH/bin
 	 && chmod +x /etc/prometheus/prometheus.yml \
 	 && cp -Rf console_libraries /etc/prometheus/ \
 	 && cp -Rf consoles /etc/prometheus/ \
-	 && rm -rf /go/src/github.com 
+	 && rm -rf /go/src/github.com  
 	#Export port 9090
 	EXPOSE 9090
 	VOLUME     [ "/prometheus" ]
