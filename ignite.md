@@ -52,8 +52,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   ```sh
     cd /<source_root>/
     wget http://mirrors.wuchna.com/apachemirror//ignite/2.6.0/apache-ignite-2.6.0-src.zip  
-    unzip -q apache-ignite-2.6.0-src.zip  
-    cd apache-ignite-2.6.0-src  
+    unzip -q apache-ignite-2.6.0-src.zip   
   ```
 
 ### Step 4: Install ring-cors jars manually to avoid SSL error     
@@ -66,13 +65,14 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   ```
 
 ### Step 5: Build the package without running tests   
-  ```sh
-    mvn clean package -DskipTests
+  ```sh  
+    cd /<source_root>/apache-ignite-2.6.0-src  
+    mvn clean package -DskipTests  
   ```
 	
 ### Step 6: Run unit tests (Optional)  
   ```sh
-    cd /<source_root>/apache-ignite-2.6.0-src  
+    cd /<source_root>/apache-ignite-2.6.0-src   
     mvn test  
   ```
 
