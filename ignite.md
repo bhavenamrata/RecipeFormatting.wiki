@@ -1,0 +1,93 @@
+# Building Apache Ignite 
+
+The instructions provided below specify the steps to build Apache Ignite version 2.6.0 on Linux on IBM Z for the following distributions:
+* RHEL (7.3, 7.4, 7.5, 7.6)
+* SLES (12 SP3, 15)
+* Ubuntu (16.04, 18.04)
+
+_**General Notes:**_   
+* _When following the steps below please use a standard permission user unless otherwise specified._     
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
+
+
+### Step 1: Build using script
+
+If you want to build Apache Ignite using manual steps, go to STEP 2.
+
+Use the following commands to build Apache Ignite using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Apache-Ignite). Please make sure you have wget installed.
+    
+```
+wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/cAdvisor/build_cadvisor.sh
+
+# Build cAdvisor
+bash build_cadvisor.sh   [Provide -t option for executing build with tests]
+
+```	
+	
+If the build completes successfully, go to STEP 9. In case of error, check `logs` for more details or go to STEP 2 to follow manual build steps.
+	 
+### Step 2: Install the dependencies
+
+  2.1) Install Build Dependencies  
+
+  * RHEL (7.3, 7.4, 7.5) 
+    ```sh
+    sudo yum install -y git libseccomp-devel golang
+    ```
+
+  * SLES (12 SP3, 15)
+    ```sh
+    sudo zypper install -y git libseccomp-devel wget tar curl gcc
+    ```
+    
+  * Ubuntu (16.04, 18.04)
+    ```sh
+    sudo apt-get update
+    sudo apt-get install -y apt-get install maven wget tar zip unzip
+    ```
+ 
+  2.2) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)
+
+### Step 3: Download the Apache Ignite source code  
+  ```sh
+    cd /<source_root>/
+    wget http://mirrors.wuchna.com/apachemirror//ignite/2.6.0/apache-ignite-2.6.0-src.zip  
+    unzip -q apache-ignite-2.6.0-src.zip  
+    cd apache-ignite-2.6.0-src  
+  ```
+
+### Step 4: Install ring-cors jars manually to avoid SSL error     
+  ```sh
+     cd /tmp
+     wget http://clojars.org/repo/ring-cors/ring-cors/0.1.5/ring-cors-0.1.5.jar
+     cd /<source_root>/apache-ignite-2.6.0-src
+     mvn install:install-file -Dfile=/tmp/ring-cors-0.1.5.jar -DgroupId=ring-cors -DartifactId=ring-cors -Dversion=0.1.5 -Dpackaging=jar
+
+  ```
+
+### Step 5: Build the package without running tests   
+  ```sh
+    mvn clean package -DskipTests
+  ```
+	
+### Step 6: Run unit tests (Optional)  
+  ```sh
+    cd /<source_root>/apache-ignite-2.6.0-src  
+    mvn test  
+  ```
+
+  _**Notes:**_  
+  * Microsoft related tests will be skipped.  
+  * Ignore `TestTopology` failure as it is known issue on system Z.    
+     
+
+
+### Step 7: Run Apache Ignite  
+  ```sh
+  
+  ```
+
+	
+#### References:
+* https://ignite.apache.org/  
+* https://github.com/apache/ignite
