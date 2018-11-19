@@ -43,7 +43,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   * Ubuntu (16.04, 18.04)
     ```sh
     sudo apt-get update
-    sudo apt-get install -y apt-get install maven wget tar zip unzip
+    sudo apt-get install -y maven wget tar zip unzip
     ```
  
   2.2) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)
