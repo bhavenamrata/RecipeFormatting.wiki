@@ -74,10 +74,10 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   mvn clean package -DskipTests  
   ```
 	
-### Step 6: Run unit tests (Optional)  
+### Step 6: Run basic test suite (Optional)  
   ```sh
   cd /<source_root>/apache-ignite-2.7.0-src   
-  mvn test  
+  mvn surefire:test -pl :ignite-core -am -Dmaven.test.failure.ignore=true -DfailIfNoTests=false -Dtest=IgniteBasicTestSuite -Dmaven.javadoc.skip=true    
   ```
 
   _**Notes:**_  
