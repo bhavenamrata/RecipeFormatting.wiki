@@ -1,6 +1,6 @@
 # Building Apache Ignite 
 
-The instructions provided below specify the steps to build Apache Ignite version 2.6.0 on Linux on IBM Z for the following distributions:
+The instructions provided below specify the steps to build Apache Ignite version 2.7.0 on Linux on IBM Z for the following distributions:
 * RHEL (7.3, 7.4, 7.5, 7.6)
 * SLES (12 SP3, 15)
 * Ubuntu (16.04, 18.04)
@@ -51,28 +51,32 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
 ### Step 3: Download the Apache Ignite source code  
   ```sh
   cd /<source_root>/
-  wget http://mirrors.wuchna.com/apachemirror//ignite/2.6.0/apache-ignite-2.6.0-src.zip  
-  unzip -q apache-ignite-2.6.0-src.zip   
+  wget https://mirrors.wuchna.com/apachemirror//ignite/2.7.0/apache-ignite-2.7.0-src.zip 
+  unzip -q apache-ignite-2.7.0-src.zip   
   ```
 
-### Step 4: Install ring-cors jars manually to avoid SSL error     
+### Step 4: Install follwoing jars manually   
   ```sh
   cd /tmp
   wget http://clojars.org/repo/ring-cors/ring-cors/0.1.5/ring-cors-0.1.5.jar
-  cd /<source_root>/apache-ignite-2.6.0-src
+  cd /<source_root>/apache-ignite-2.7.0-src
   mvn install:install-file -Dfile=/tmp/ring-cors-0.1.5.jar -DgroupId=ring-cors -DartifactId=ring-cors -Dversion=0.1.5 -Dpackaging=jar
 
+  cd /tmp
+  wget http://central.maven.org/maven2/net/minidev/json-smart/2.3/json-smart-2.3.jar
+  cd /<source_root>/apache-ignite-2.7.0-src
+  mvn install:install-file -Dfile=/tmp/json-smart-2.3.jar -DgroupId=net.minidev -DartifactId=json-smart -Dversion=2.3-SNAPSHOT -Dpackaging=jar
   ```
 
 ### Step 5: Build the package without running tests   
   ```sh  
-  cd /<source_root>/apache-ignite-2.6.0-src  
+  cd /<source_root>/apache-ignite-2.7.0-src  
   mvn clean package -DskipTests  
   ```
 	
 ### Step 6: Run unit tests (Optional)  
   ```sh
-  cd /<source_root>/apache-ignite-2.6.0-src   
+  cd /<source_root>/apache-ignite-2.7.0-src   
   mvn test  
   ```
 
