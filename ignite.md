@@ -81,8 +81,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   ```
 
   _**Notes:**_  
-  * Microsoft related tests will be skipped.  
-  * Ignore `TestTopology` failure as it is known issue on system Z.    
+  *   
      
 
 
