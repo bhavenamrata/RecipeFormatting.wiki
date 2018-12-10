@@ -55,7 +55,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   unzip -q apache-ignite-2.7.0-src.zip   
   ```
 
-### Step 4: Install follwoing jars manually   
+### Step 4: Install following jars manually   
   ```sh
   cd /tmp
   wget http://clojars.org/repo/ring-cors/ring-cors/0.1.5/ring-cors-0.1.5.jar
