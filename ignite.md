@@ -1,7 +1,7 @@
 # Building Apache Ignite 
 
 The instructions provided below specify the steps to build Apache Ignite version 2.7.0 on Linux on IBM Z for the following distributions:
-* RHEL (7.3, 7.4, 7.5, 7.6)
+* RHEL (6.10, 7.4, 7.5, 7.6)
 * SLES (12 SP3, 15)
 * Ubuntu (16.04, 18.04)
 
@@ -30,9 +30,9 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
 
   2.1) Install Build Dependencies  
 
-  * RHEL (7.3, 7.4, 7.5) 
+  * RHEL (7.4, 7.5, 7.6) 
     ```sh
-    sudo yum install -y git libseccomp-devel golang
+    sudo yum install -y wget git tar zip unzip
     ```
 
   * SLES (12 SP3, 15)
@@ -46,7 +46,16 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     sudo apt-get install -y maven wget git tar zip unzip
     ```
  
-  2.2) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)
+  2.2) Download and install maven (for RHEL and SLES )
+
+  ```sh
+    cd /<source_root>/
+    wget https://archive.apache.org/dist/maven/maven-3/3.3.9/binaries/apache-maven-3.3.9-bin.tar.gz
+    tar zxf apache-maven-3.3.9-bin.tar.gz
+    export PATH=/<source_root>/apache-maven-3.3.9/bin:$PATH
+  ```
+
+  2.3) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)
 
 ### Step 3: Download the Apache Ignite source code  
   ```sh
