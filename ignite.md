@@ -71,7 +71,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     cd gcc_build/  
     ../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
   ```
-  _**Note:** By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands _  
+  _**Note:** By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands_  
    
 
   ```sh
