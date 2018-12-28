@@ -37,7 +37,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
 
   * SLES (12 SP3, 15)
     ```sh
-    sudo zypper install -y git libseccomp-devel wget tar curl gcc
+    sudo zypper install -y git wget tar zip unzip
     ```
     
   * Ubuntu (16.04, 18.04)
