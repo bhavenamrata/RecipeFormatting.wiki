@@ -71,8 +71,8 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     cd gcc_build/  
     ../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
   ```
-  _**Note:**_  
-  *   By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands  
+  _**Note:** By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands _  
+   
 
   ```sh
     make  
@@ -82,7 +82,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
     export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
     export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-    sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /usr/lib/s390x-linux-gnu/libstdc++.so.6
+    sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6  
   ```
 
 ### Step 3: Download the Apache Ignite source code  
