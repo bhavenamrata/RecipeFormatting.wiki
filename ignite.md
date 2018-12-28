@@ -55,7 +55,35 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     export PATH=/<source_root>/apache-maven-3.3.9/bin:$PATH
   ```
 
-  2.3) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)
+  2.3) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)  
+
+  2.4) Build and install gcc 6.3.0 (for RHEL only)
+  ```sh
+    cd /<source_root>/
+    sudo yum install -y wget tar make flex gcc gcc-c++ gcc-devel.s390 binutils-devel bzip2
+    wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
+    tar -xvzf gcc-6.3.0.tar.gz  
+    cd gcc-6.3.0/  
+    ./contrib/download_prerequisites  
+
+    cd /<source_root>/  
+    mkdir gcc_build  
+    cd gcc_build/  
+    ../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
+  ```
+  _**Note:**_  
+  *   By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands  
+
+  ```sh
+    make  
+    sudo make install  
+    export PATH=/opt/gcc/bin:$PATH  
+
+    sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
+    export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+    export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
+    sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /usr/lib/s390x-linux-gnu/libstdc++.so.6
+  ```
 
 ### Step 3: Download the Apache Ignite source code  
   ```sh
