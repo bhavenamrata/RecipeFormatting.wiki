@@ -56,7 +56,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
   ```
 
   2.3) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)  
-      _**Note:** At the time of creation of these build instructions Elasticsearch was verified with AdoptOpenJDK version (build 11+28) ._
+      _**Note:** At the time of creation of these build instructions Apache Ignite was verified with AdoptOpenJDK version (build 1.8.0_192-b12_openj9) ._
 
   2.4) Build and install gcc 6.3.0 (for RHEL only)
   ```sh
