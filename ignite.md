@@ -60,17 +60,17 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
 
   2.4) Build and install gcc 6.3.0 (for RHEL only)
   ```sh
-    cd /<source_root>/
-    sudo yum install -y wget tar make flex gcc gcc-c++ gcc-devel.s390 binutils-devel bzip2
-    wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
-    tar -xvzf gcc-6.3.0.tar.gz  
-    cd gcc-6.3.0/  
-    ./contrib/download_prerequisites  
+cd /<source_root>/
+sudo yum install -y wget tar make flex gcc gcc-c++ gcc-devel.s390 binutils-devel bzip2
+wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
+tar -xvzf gcc-6.3.0.tar.gz  
+cd gcc-6.3.0/  
+./contrib/download_prerequisites  
 
-    cd /<source_root>/  
-    mkdir gcc_build  
-    cd gcc_build/  
-    ../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
+cd /<source_root>/  
+mkdir gcc_build  
+cd gcc_build/  
+../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib
   ```
   _**Note:** By changing the prefix, you can specify a different installation directory. Make sure to use the same directory in below commands_  
    
