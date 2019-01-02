@@ -10,21 +10,10 @@ _**General Notes:**_
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
 
-### Step 1: Build using script
+ 
+### Step 1: Install the dependencies
 
-If you want to build Apache Ignite using manual steps, go to STEP 2.
-
-Use the following commands to build Apache Ignite using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Apache-Ignite). Please make sure you have wget installed.
-    
-```
-
-```	
-	
-If the build completes successfully, go to STEP 9. In case of error, check `logs` for more details or go to STEP 2 to follow manual build steps.
-	 
-### Step 2: Install the dependencies
-
-  2.1) Install Build Dependencies  
+  1.1) Install Build Dependencies  
 
   * RHEL (7.4, 7.5, 7.6) 
     ```sh
@@ -42,7 +31,7 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     sudo apt-get install -y maven wget git tar zip unzip
     ```
  
-  2.2) Download and install maven (for RHEL and SLES )
+  1.2) Download and install maven (for RHEL and SLES )
 
   ```sh
     cd /<source_root>/
@@ -51,10 +40,10 @@ If the build completes successfully, go to STEP 9. In case of error, check `logs
     export PATH=/<source_root>/apache-maven-3.3.9/bin:$PATH
   ```
 
-  2.3) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)  
+  1.3) Download and install AdoptOpenJDK 8 from [here](https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=openj9#s390x_linux)  
       _**Note:** At the time of creation of these build instructions Apache Ignite was verified with AdoptOpenJDK version (build 1.8.0_192-b12_openj9) ._
 
-  2.4) Build and install gcc 6.3.0 (for RHEL only)
+  1.4) Build and install gcc 6.3.0 (for RHEL only)
   ```sh
 cd /<source_root>/
 sudo yum install -y wget tar make flex gcc gcc-c++ gcc-devel.s390 binutils-devel bzip2
@@ -82,14 +71,14 @@ export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
 sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6  
   ```
 
-### Step 3: Download the Apache Ignite source code  
+### Step 2: Download the Apache Ignite source code  
   ```sh
   cd /<source_root>/
   wget https://mirrors.wuchna.com/apachemirror//ignite/2.7.0/apache-ignite-2.7.0-src.zip 
   unzip -q apache-ignite-2.7.0-src.zip   
   ```
 
-### Step 4: Install following jars manually   
+### Step 3: Install following jars manually   
   ```sh
   cd /tmp
   wget http://clojars.org/repo/ring-cors/ring-cors/0.1.5/ring-cors-0.1.5.jar
@@ -102,13 +91,13 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
   mvn install:install-file -Dfile=/tmp/json-smart-2.3.jar -DgroupId=net.minidev -DartifactId=json-smart -Dversion=2.3-SNAPSHOT -Dpackaging=jar
   ```
 
-### Step 5: Build the package without running tests   
+### Step 4: Build the package without running tests   
   ```sh  
   cd /<source_root>/apache-ignite-2.7.0-src  
   mvn clean package -DskipTests  
   ```
 	
-### Step 6: Run basic test suite (Optional)  
+### Step 5: Run basic test suite (Optional)  
   ```sh
   cd /<source_root>/apache-ignite-2.7.0-src   
   mvn surefire:test -pl :ignite-core -am -Dmaven.test.failure.ignore=true -DfailIfNoTests=false -Dtest=IgniteBasicTestSuite -Dmaven.javadoc.skip=true    
