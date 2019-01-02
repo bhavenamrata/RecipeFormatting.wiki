@@ -17,10 +17,6 @@ If you want to build Apache Ignite using manual steps, go to STEP 2.
 Use the following commands to build Apache Ignite using the build [script](https://github.com/linux-on-ibm-z/scripts/tree/master/Apache-Ignite). Please make sure you have wget installed.
     
 ```
-wget -q https://raw.githubusercontent.com/linux-on-ibm-z/scripts/master/cAdvisor/build_cadvisor.sh
-
-# Build cAdvisor
-bash build_cadvisor.sh   [Provide -t option for executing build with tests]
 
 ```	
 	
@@ -121,14 +117,6 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
   _**Notes:**_  
   *   
      
-
-
-### Step 7: Run Apache Ignite  
-  ```sh
-  
-  ```
-
-	
 #### References:
 * https://ignite.apache.org/  
 * https://github.com/apache/ignite
