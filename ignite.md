@@ -107,7 +107,7 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
   ```
 
   _**Notes:**_  
-  *   
+  *   `GridMessageCollectionTest.testMarshal->doTestMarshal` failure can be ignored as per `https://issues.apache.org/jira/browse/IGNITE-10806`
     
 ### Step 6: Start the server  
   ```sh
