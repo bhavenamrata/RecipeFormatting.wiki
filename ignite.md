@@ -5,6 +5,9 @@ The instructions provided below specify the steps to build Apache Ignite version
 * SLES (12 SP3, 15)
 * Ubuntu (16.04, 18.04)
 
+The binary for Apache Ignite version 2.7.0 can be downloaded from [here](https://ignite.apache.org/download.cgi#binaries). Please note that, starting of server as mentioned in Step 6 below is the only verification performed on the binary.
+
+
 _**General Notes:**_   
 * _When following the steps below please use a standard permission user unless otherwise specified._     
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
@@ -105,7 +108,14 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
 
   _**Notes:**_  
   *   
-     
+    
+### Step 6: Start the server  
+  ```sh
+  cd /<source_root>/apache-ignite-2.7.0-src     
+  bin/ignite.sh  
+  ```
+
+
 #### References:
 * https://ignite.apache.org/  
 * https://github.com/apache/ignite
