@@ -118,4 +118,5 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
 
 #### References:
 * https://ignite.apache.org/  
-* https://github.com/apache/ignite
+* https://github.com/apache/ignite  
+* https://apacheignite.readme.io/docs/getting-started  
