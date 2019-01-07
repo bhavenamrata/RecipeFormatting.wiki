@@ -1,4 +1,4 @@
-# Building Apache Ignite 
+# Running Apache Ignite 
  
 ### Start single server
 
@@ -9,3 +9,7 @@
   * ```sh
     bin/ignite.sh examples/config/example-ignite.xml
     ```
+
+### Auto discovery of new nodes
+
+### 
