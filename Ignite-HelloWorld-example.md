@@ -2,7 +2,7 @@
  
 ### Start single server
 
-  * Start node with default configuration
+  * Start node with default configuration from Ignite HOME.  
     ```sh
     bin/ignite.sh 
     ```
