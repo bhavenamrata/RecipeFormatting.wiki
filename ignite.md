@@ -34,7 +34,7 @@ _**General Notes:**_
     sudo apt-get install -y maven wget git tar zip unzip
     ```
  
-  1.2) Download and install maven (for RHEL and SLES )
+  1.2) Download and install Maven (for RHEL and SLES )
 
   ```sh
     cd /<source_root>/
@@ -71,7 +71,8 @@ export PATH=/opt/gcc/bin:$PATH
 sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
 export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
 export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6  
+sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6  (On RHEL 7.4/7.5)
+sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6  (On RHEL 7.6)
   ```
 
 ### Step 2: Download the Apache Ignite source code  
