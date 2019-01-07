@@ -42,7 +42,7 @@
     javac -cp ./modules/core/target/ignite-core-2.7.0.jar:./modules/core/target/libs/cache-api-1.0.0.jar:./modules/core/target/libs/ignite-shmem-1.0.0.jar:./modules/indexing/target/libs/commons-codec-1.11.jar:./modules/indexing/target/libs/h2-1.4.197.jar:./modules/indexing/target/ignite-indexing-2.7.0.jar:./modules/indexing/target/libs/lucene-analyzers-common-7.4.0.jar:./modules/indexing/target/libs/lucene-queryparser-7.4.0.jar:./modules/jcl/target/libs/commons-logging-1.1.1.jar:./modules/spring/target/libs/spring-aop-4.3.18.RELEASE.jar:./modules/spring/target/libs/spring-beans-4.3.18.RELEASE.jar:./modules/spring/target/libs/spring-expression-4.3.18.RELEASE.jar:./modules/spring/target/ignite-spring-2.7.0.jar:./modules/spring/target/libs/spring-context-4.3.18.RELEASE.jar:./modules/spring/target/libs/spring-jdbc-4.3.18.RELEASE.jar:./modules/spring/target/libs/spring-core-4.3.18.RELEASE.jar:./modules/spring/target/libs/spring-tx-4.3.18.RELEASE.jar HelloWorld.java
   ```
 
-  * Create class
+  * Create jar
   ```sh
   jar -cf HelloWorld.jar HelloWorld.class
   ```
