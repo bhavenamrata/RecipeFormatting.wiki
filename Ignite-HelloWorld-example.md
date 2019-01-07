@@ -2,11 +2,13 @@
  
 ### Start single server
 
-  * ```sh
+  * Start node with default configuration
+    ```sh
     bin/ignite.sh 
     ```
 
-  * ```sh
+  * Start node with custom configuration 
+    ```sh
     bin/ignite.sh examples/config/example-ignite.xml
     ```
 
