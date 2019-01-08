@@ -74,7 +74,8 @@ export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
 sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6 
   ```
 
-### Step 2: Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.org/download.cgi#sources) under /<source_root>/
+### Step 2: Download the source code    
+Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.org/download.cgi#sources) under `/<source_root>/`
   
 ### Step 3: Install following jars manually   
   ```sh
