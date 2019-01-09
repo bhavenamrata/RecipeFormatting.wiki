@@ -104,7 +104,7 @@ Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.
   mvn surefire:test -pl :ignite-core -am -Dmaven.test.failure.ignore=true -DfailIfNoTests=false -Dtest=IgniteBasicTestSuite -Dmaven.javadoc.skip=true    
   ```
 
-  _**Notes:** `GridMessageCollectionTest.testMarshal->doTestMarshal` failure can be ignored as per `https://issues.apache.org/jira/browse/IGNITE-10806`_
+  _**Note:** `GridMessageCollectionTest.testMarshal->doTestMarshal` failure can be ignored as per `https://issues.apache.org/jira/browse/IGNITE-10806`_
     
 ### Step 5: Start the server  
   ```sh
