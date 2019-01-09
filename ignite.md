@@ -67,7 +67,6 @@ cd gcc_build/
 make  
 sudo make install  
 export PATH=/opt/gcc/bin:$PATH  
-
 sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
 export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
 export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
