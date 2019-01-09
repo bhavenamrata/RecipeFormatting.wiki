@@ -5,7 +5,7 @@ The instructions provided below specify the steps to build Apache Ignite version
 * SLES (12 SP3, 15)
 * Ubuntu (16.04, 18.04)
 
-The binary for Apache Ignite version 2.7.0 can be downloaded from [here](https://ignite.apache.org/download.cgi#binaries). Please note that, starting of server as mentioned in Step 6 below is the only verification performed on the binary.
+The binary for Apache Ignite version 2.7.0 can be downloaded from [here](https://ignite.apache.org/download.cgi#binaries). Please note that, starting of server as mentioned in Step 5 below is the only verification performed on the binary.
 
 
 _**General Notes:**_   
@@ -77,7 +77,10 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
 ### Step 2: Download the source code    
 Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.org/download.cgi#sources) under `/<source_root>/`
   
-### Step 3: Install following jars manually   
+
+### Step 3: Build the Apache Ignite     
+
+  * Install following jars manually   
   ```sh
   cd /tmp
   wget http://clojars.org/repo/ring-cors/ring-cors/0.1.5/ring-cors-0.1.5.jar
@@ -89,14 +92,14 @@ Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.
   cd /<source_root>/apache-ignite-2.7.0-src
   mvn install:install-file -Dfile=/tmp/json-smart-2.3.jar -DgroupId=net.minidev -DartifactId=json-smart -Dversion=2.3-SNAPSHOT -Dpackaging=jar
   ```
-
-### Step 4: Build the package without running tests   
+  
+  * Build the package without running tests
   ```sh  
   cd /<source_root>/apache-ignite-2.7.0-src  
   mvn clean package -DskipTests  
   ```
 	
-### Step 5: Run basic test suite (Optional)  
+### Step 4: Run basic test suite (Optional)  
   ```sh
   cd /<source_root>/apache-ignite-2.7.0-src   
   mvn surefire:test -pl :ignite-core -am -Dmaven.test.failure.ignore=true -DfailIfNoTests=false -Dtest=IgniteBasicTestSuite -Dmaven.javadoc.skip=true    
@@ -105,7 +108,7 @@ Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.
   _**Notes:**_  
   *   `GridMessageCollectionTest.testMarshal->doTestMarshal` failure can be ignored as per `https://issues.apache.org/jira/browse/IGNITE-10806`
     
-### Step 6: Start the server  
+### Step 5: Start the server  
   ```sh
   cd /<source_root>/apache-ignite-2.7.0-src     
   bin/ignite.sh  
