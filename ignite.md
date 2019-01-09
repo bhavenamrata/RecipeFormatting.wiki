@@ -77,7 +77,7 @@ sudo ln -sf /opt/gcc/lib64/libstdc++.so.6 /lib64/libstdc++.so.6
 Download the Apache Ignite v2.7.0 source code from [here](https://ignite.apache.org/download.cgi#sources) under `/<source_root>/`
   
 
-### Step 3: Build the Apache Ignite     
+### Step 3: Build Apache Ignite     
 
   * Install following jars manually   
   ```sh
