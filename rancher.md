@@ -11,7 +11,7 @@ _**General Notes:**_
  
 ## Step 1: Install the dependencies
 
-#### 1.1) Install Build Dependencies  
+#### 1.1) Install build dependencies  
 
   * RHEL (7.6) 
     ```sh
@@ -135,7 +135,7 @@ _**General Notes:**_
   ```sh 
   make   
   ```
-  _**Note**: docker-machine binary gets generated in `/<source_root>/machine-package-0.13.0-rancher2/bin` folder. Copy it to `/<source_root>/`._
+  _**Note**: docker-machine binary gets generated in `/<source_root>/machine-package/bin` folder. Copy it to `/<source_root>/`._
 	
 	
 #### 1.5) Build docker-machine-driver-packet  
@@ -232,7 +232,7 @@ _**General Notes:**_
   ```sh  
   make  
   ```
-  _**Note**: The telemetry binary would be generated in `bin` folder. Copy it to `/<source_root>/`._   
+  _**Note**: The Telemetry binary would be generated in `bin` folder. Copy it to `/<source_root>/`._   
 	
 
 	
@@ -253,49 +253,64 @@ _**General Notes:**_
 * Edit Dockerfile.dapper  
 
   ```diff  
-  @@ -1,8 +1,10 @@
-   FROM ubuntu:18.04
-   # FROM arm=armhf/ubuntu:16.04
+  @@ -1,30 +1,37 @@
+  FROM ubuntu:18.04
+  # FROM arm=armhf/ubuntu:16.04
   -
   -ARG DAPPER_HOST_ARCH
   +ENV ARCH s390x
   +ENV DAPPER_HOST_ARCH s390x
-   ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
-  +ENV GOLANG_ARCH_s390x=s390x
-  +ENV ETCD_UNSUPPORTED_ARCH=s390x
-   ENV CATTLE_HELM_VERSION v2.10.0-rancher5
-  
-   RUN apt-get update && \
-  @@ -13,18 +15,30 @@ RUN apt-get update && \
-   ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
-       GOPATH=/go PATH=/go/bin:/usr/local/go/bin:${PATH} SHELL=/bin/bash
+  ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
+  ENV CATTLE_HELM_VERSION v2.10.0-rancher5
 
-  -RUN wget -O - https://storage.googleapis.com/golang/go1.11.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
-  +RUN wget -O - https://storage.googleapis.com/golang/go1.11.linux-s390x.tar.gz | tar -xzf - -C /usr/local && \
-       go get github.com/rancher/trash && go get golang.org/x/lint/golint
+  RUN apt-get update && \
+  -    apt-get install -y gcc ca-certificates git wget curl vim less file xz-utils unzip && \
+  -    curl -sLf https://github.com/rancher/machine-package/releases/download/v0.13.0-rancher2/docker-machine.tar.gz | tar xvzf - -C /usr/bin && \
+  -    rm -f /bin/sh && ln -s /bin/bash /bin/sh
+  +    apt-get install -y gcc ca-certificates git wget curl vim less file xz-utils unzip
+  +COPY /<source_root>/docker-machine /usr/bin/docker-machine
+  +COPY /<source_root>/docker-machine-driver-packet /usr/bin/docker-machine-driver-packet
 
-   ENV DOCKER_URL_amd64=https://get.docker.com/builds/Linux/x86_64/docker-1.10.3 \
-       DOCKER_URL_arm=https://github.com/rancher/docker/releases/download/v1.10.3-ros1/docker-1.10.3_arm \
-       DOCKER_URL=DOCKER_URL_${ARCH}
+  -ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
+  +ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_s390x=s390x GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
+    GOPATH=/go PATH=/go/bin:/usr/local/go/bin:${PATH} SHELL=/bin/bash
+
+  RUN wget -O - https://storage.googleapis.com/golang/go1.11.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
+    go get github.com/rancher/trash && go get golang.org/x/lint/golint
+
+  -ENV DOCKER_URL_amd64=https://get.docker.com/builds/Linux/x86_64/docker-1.10.3 \
+  -    DOCKER_URL_arm=https://github.com/rancher/docker/releases/download/v1.10.3-ros1/docker-1.10.3_arm \
+  -    DOCKER_URL=DOCKER_URL_${ARCH}
 
   -RUN curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/helm > /usr/bin/helm && \
   -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/tiller > /usr/bin/tiller && \
   -    chmod +x /usr/bin/helm /usr/bin/tiller
-  -
+  
   -RUN wget -O - ${!DOCKER_URL} > /usr/bin/docker && chmod +x /usr/bin/docker
+
   +RUN wget https://storage.googleapis.com/kubernetes-helm/helm-v2.12.3-linux-s390x.tar.gz && \
   +        tar -xvzf helm-v2.12.3-linux-s390x.tar.gz && \
   +        cd linux-s390x/ && cp ./helm /usr/bin/helm  && \
   +        cp ./tiller /usr/bin/tiller && \
   +        chmod +x /usr/bin/helm /usr/bin/tiller
-  +
-  +RUN  apt-get install -y gnupg gnupg2  gnupg1  apt-transport-https  ca-certificates curl  gnupg2  software-properties-common && \
-  +         curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \
-  +          apt-key fingerprint 0EBFCD88 && \
-  +         add-apt-repository "deb [arch=s390x] https://download.docker.com/linux/ubuntu \
-  +         $(lsb_release -cs) \
-  +         stable" && \
-  +         apt-get update && apt-get install docker-ce -y
+  +RUN  apt-get install -y apt-transport-https  ca-certificates curl  gnupg2  software-properties-common && \
+  +    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \
+  +    apt-key fingerprint 0EBFCD88 && \
+  +    add-apt-repository "deb [arch=s390x] https://download.docker.com/linux/ubuntu \
+  +    $(lsb_release -cs) \
+  +    stable" && \
+  +    apt-get update && apt-get install docker-ce -y
+
+  RUN apt-get update && \
+      apt-get install -y tox
+  @@ -35,6 +42,7 @@ ENV DAPPER_OUTPUT ./bin ./dist
+  ENV DAPPER_DOCKER_SOCKET true
+  ENV TRASH_CACHE ${DAPPER_SOURCE}/.trash-cache
+  ENV HOME ${DAPPER_SOURCE}
+  +ENV ETCD_UNSUPPORTED_ARCH=s390x
+  WORKDIR ${DAPPER_SOURCE}
+
+  ENTRYPOINT ["./scripts/entry"]
   ```  
   
 * Makefile   
@@ -314,17 +329,38 @@ _**General Notes:**_
 * package/Dockerfile   
 
   ```diff   
-  @@ -15,11 +15,14 @@ ENV CATTLE_MACHINE_VERSION v0.15.0-rancher1-1
-   ENV LOGLEVEL_VERSION v0.1
-   ENV TINI_VERSION v0.18.0
-   ENV TELEMETRY_VERSION v0.5.1
-  +ENV ETCD_UNSUPPORTED_ARCH=s390x
+  @@ -16,14 +16,22 @@ ENV LOGLEVEL_VERSION v0.1
+  ENV TINI_VERSION v0.18.0
+  ENV TELEMETRY_VERSION v0.5.1
 
-   RUN curl -sLf https://github.com/rancher/machine-package/releases/download/${CATTLE_MACHINE_VERSION}/docker-machine.tar.gz | tar xvzf - -C /usr/bin && \
-       curl -sLf https://github.com/rancher/loglevel/releases/download/${LOGLEVEL_VERSION}/loglevel-amd64-${LOGLEVEL_VERSION}.tar.gz | tar xvzf - -C /usr/bin
+  -RUN curl -sLf https://github.com/rancher/machine-package/releases/download/${CATTLE_MACHINE_VERSION}/docker-machine.tar.gz | tar xvzf - -C /usr/bin && \
+  -    curl -sLf https://github.com/rancher/loglevel/releases/download/${LOGLEVEL_VERSION}/loglevel-amd64-${LOGLEVEL_VERSION}.tar.gz | tar xvzf - -C /usr/bin
 
   -RUN curl -sLf https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini > /usr/bin/tini && \
+  -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/helm > /usr/bin/helm && \
+  -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/tiller > /usr/bin/tiller && \
+  -    curl -sLf https://github.com/rancher/telemetry/releases/download/${TELEMETRY_VERSION}/telemetry > /usr/bin/telemetry && \
+  -    chmod +x /usr/bin/helm /usr/bin/tini /usr/bin/telemetry /usr/bin/tiller
+  +COPY /<source_root>/telemetry /usr/bin/telemetry
+  +COPY /<source_root>/docker-machine /usr/bin/docker-machine
+  +
   +RUN curl -sLf https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini-static-s390x > /usr/bin/tini && \
+  +    wget https://storage.googleapis.com/kubernetes-helm/helm-v2.12.3-linux-s390x.tar.gz && \
+  +    tar -xvzf helm-v2.12.3-linux-s390x.tar.gz && \
+  +    cd linux-s390x/ && cp ./helm /usr/bin/helm  && \
+  +    cp ./tiller /usr/bin/tiller && \
+  +    chmod +x /usr/bin/helm /usr/bin/tiller
+
+  ENV CATTLE_UI_PATH /usr/share/rancher/ui
+  ENV CATTLE_UI_VERSION 2.1.19
+  @@ -59,7 +67,7 @@ RUN chmod +x /usr/bin/entrypoint.sh
+  ENV CATTLE_AGENT_IMAGE rancher/rancher-agent:${VERSION}
+  ENV CATTLE_WINDOWS_AGENT_IMAGE rancher/rancher-agent:${VERSION}-nanoserver-1803
+  ENV CATTLE_SERVER_IMAGE rancher/rancher
+  -
+  +ENV ETCD_UNSUPPORTED_ARCH=s390x
+  ENV SSL_CERT_DIR /etc/rancher/ssl
+  VOLUME /var/lib/rancher
   ```
    
 #### 2.3) Build Rancher   
@@ -342,7 +378,7 @@ _**General Notes:**_
   docker run -d --restart=unless-stopped -p 80:80 -p 443:443 rancher/rancher:dev    
   ```
 
-* View UI on browser at https://<VM_IP>  
+* View UI on browser at https://<VM_IP>:443    
 
 
 ## References:
