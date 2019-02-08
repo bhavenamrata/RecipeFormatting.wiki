@@ -23,7 +23,9 @@ _**General Notes:**_
     apt-get update
     apt-get install -y  wget git tar make  
     ```  
-	 
+	
+  * Docker packages are provided for Ubuntu and RHEL(7.5 or higher) in their respective repositories. Instructions for installing Docker on RHEL(7.3) can be found [here](https://www.ibm.com/developerworks/linux/linux390/docker.html). You may use the same instructions for RHEL (7.6) as the binaries are expected to be compatible.More information about Docker CE can be found [here](https://docs.docker.com/install/).
+	
 #### 1.2) Download and install Go   
   
   ```sh
@@ -62,24 +64,43 @@ _**General Notes:**_
 	
   * Dockerfile.dapper    
   ```diff   
-  -ARG DAPPER_HOST_ARCH  
-  +ENV ARCH s390x  
-  +ENV DAPPER_HOST_ARCH s390x  
-   ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}  
-  +ENV GOLANG_ARCH_s390x=s390x  
-  @@ -11,14 +11,15 @@ RUN apt-get update && \  
-   ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \  
-       GOPATH=/go PATH=/go/bin:/usr/local/go/bin:${PATH} SHELL=/bin/bash  
+  @@ -1,24 +1,31 @@
+   FROM ubuntu:16.04
+   # FROM arm=armhf/ubuntu:16.04
+  -
+  -ARG DAPPER_HOST_ARCH
+  +ENV ARCH s390x
+  +ENV DAPPER_HOST_ARCH s390x
+   ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
 
-  -RUN wget -O - ${!DOCKER_URL} > /usr/bin/docker && chmod +x /usr/bin/docker  
-  +RUN  apt-get install -y apt-transport-https  ca-certificates curl  gnupg2  software-properties-common && \  
-             curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \  
-             apt-key fingerprint 0EBFCD88 && \  
-             add-apt-repository "deb [arch=s390x] https://download.docker.com/linux/ubuntu \  
-             $(lsb_release -cs) \  
-             stable" && \  
-             apt-get update && apt-get install docker-ce -y  
-		   
+   RUN apt-get update && \
+       apt-get install -y gcc ca-certificates git wget curl vim less file && \
+       rm -f /bin/sh && ln -s /bin/bash /bin/sh
+
+  -ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
+  +ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_s390x=s390x GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
+       GOPATH=/go PATH=/go/bin:/usr/local/go/bin:${PATH} SHELL=/bin/bash
+
+  -RUN wget -O - https://storage.googleapis.com/golang/go1.6.2.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
+  +RUN wget -O - https://storage.googleapis.com/golang/go1.9.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
+       go get github.com/rancher/trash && go get github.com/golang/lint/golint  
+	 
+  -ENV DOCKER_URL_amd64=https://get.docker.com/builds/Linux/x86_64/docker-1.10.3 \
+  -    DOCKER_URL_arm=https://github.com/rancher/docker/releases/download/v1.10.3-ros1/docker-1.10.3_arm \
+  -    DOCKER_URL=DOCKER_URL_${ARCH}
+  -
+  -RUN wget -O - ${!DOCKER_URL} > /usr/bin/docker && chmod +x /usr/bin/docker
+  +RUN  apt-get install -y apt-transport-https  ca-certificates curl  gnupg2  software-properties-common && \
+  +           curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \
+  +           apt-key fingerprint 0EBFCD88 && \
+  +           add-apt-repository "deb [arch=s390x] https://download.docker.com/linux/ubuntu \
+  +           $(lsb_release -cs) \
+  +           stable" && \
+  +           apt-get update && apt-get install docker-ce -y
+
+   ENV DAPPER_SOURCE /source
+   ENV DAPPER_OUTPUT ./bin ./dist 	 
+	
   ```    
 
   * Makefile     
@@ -88,8 +109,8 @@ _**General Notes:**_
 
    .dapper:  
           @echo Downloading dapper  
-  -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp  
-  +		  @cp /<source_root>/dapper > .dapper.tmp  
+  -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp   
+  +       @cp /<source_root>/dapper > .dapper.tmp    
           @@chmod +x .dapper.tmp  
           @./.dapper.tmp -v  
           @mv .dapper.tmp .dapper  
@@ -98,14 +119,16 @@ _**General Notes:**_
 	
   * scripts/package	
   ```diff   
-  @@ -48,7 +48,8 @@ function build_machine_binary() {
+  @@ -48,9 +48,9 @@ function build_machine_binary() {
        cd $BASEDIR
    }
 
   -build_machine_binary 'https://github.com/rancher/machine' 'v0.13.0-rancher2'
   +build_machine_binary 'https://github.com/rancher/machine' 'v0.15.0-rancher2'
 
-  +#download_binary_unzip 'packet-driver.zip' '2cd0b9614ab448b61b1bf73ef4738ab5' 'https://github.com/packethost/docker-machine-driver-packet/		
+  -download_binary_unzip 'packet-driver.zip' '2cd0b9614ab448b61b1bf73ef4738ab5' 'https://github.com/packethost/docker-machine-driver-packet/releases/download/v0.1.4/docker-machine-driver-packet_linux-amd64.zip'
+
+   mkdir -p $BASEDIR/dist/artifacts 		
   ```
 	
 
@@ -163,7 +186,7 @@ _**General Notes:**_
    .dapper:
           @echo Downloading dapper
   -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp
-  +		  @cp /<source_root>/dapper > .dapper.tmp
+  +	      @cp /<source_root>/dapper > .dapper.tmp
           @@chmod +x .dapper.tmp
           @./.dapper.tmp -v
           @mv .dapper.tmp .dapper		
