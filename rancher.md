@@ -53,9 +53,9 @@ _**General Notes:**_
 * Download source code  
   ```shell  
    cd /<source_root>/   
-   wget https://github.com/rancher/machine-package/archive/v0.13.0-rancher2.tar.gz  
-   tar -xvzf v0.13.0-rancher2.tar.gz  
-   cd machine-package-0.13.0-rancher2/  
+   git clone https://github.com/rancher/machine-package.git 
+   cd machine-package 
+   git checkout v0.13.0-rancher2   
    cp /<source_root>/dapper .    
    mv dapper .dapper     
   ```   
@@ -107,13 +107,12 @@ _**General Notes:**_
   ```diff    
   @@ -2,7 +2,8 @@ TARGETS := $(shell ls scripts)  
 
-   .dapper:  
-          @echo Downloading dapper  
+  - .dapper:  
+  -       @echo Downloading dapper  
   -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp   
-  +       @cp /<source_root>/dapper > .dapper.tmp    
-          @@chmod +x .dapper.tmp  
-          @./.dapper.tmp -v  
-          @mv .dapper.tmp .dapper  
+  -       @@chmod +x .dapper.tmp  
+  -       @./.dapper.tmp -v  
+  -       @mv .dapper.tmp .dapper  
 	
   ```  
 	
@@ -165,18 +164,37 @@ _**General Notes:**_
 
   * Dockerfile.dapper  
   ```diff  
-  ENV ARCH s390x
-  ENV DAPPER_HOST_ARCH s390x
-  ENV GOLANG_ARCH_s390x=s390x
+  @@ -1,7 +1,9 @@
+  FROM ubuntu:16.04
+  # FROM arm=armhf/ubuntu:16.04
+  -
+  -ARG DAPPER_HOST_ARCH
+  +ENV ARCH s390x
+  +ENV DAPPER_HOST_ARCH s390x
+  +ENV GOLANG_ARCH_s390x=s390x
+  +#ARG DAPPER_HOST_ARCH
+  ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
 
-  RUN  apt-get install -y apt-transport-https  ca-certificates curl  gnupg2  software-properties-common && \
-      curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \
-      apt-key fingerprint 0EBFCD88 && \
-      add-apt-repository "deb [arch=s390x] https://download.docker.com/linux/ubuntu \
-      $(lsb_release -cs) \
-      stable" && \
-      apt-get update && apt-get install docker-ce -y		
-		
+  RUN apt-get update && \
+  @@ -14,11 +16,18 @@ ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARC
+  RUN wget -O - https://storage.googleapis.com/golang/go1.9.2.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
+      go get github.com/rancher/trash && go get github.com/golang/lint/golint
+
+  -ENV DOCKER_URL_amd64=https://get.docker.com/builds/Linux/x86_64/docker-1.10.3 \
+  -    DOCKER_URL_arm=https://github.com/rancher/docker/releases/download/v1.10.3-ros1/docker-1.10.3_arm \
+  -    DOCKER_URL=DOCKER_URL_${ARCH}
+  -
+  -RUN wget -O - ${!DOCKER_URL} > /usr/bin/docker && chmod +x /usr/bin/docker
+  +RUN  apt-get install -y apt-transport-https  ca-certificates curl  gnupg2  software-properties-common && \
+  +    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add - && \
+  +    apt-key fingerprint 0EBFCD88 && \
+  +    add-apt-repository "deb [arch=s390x] https://download.docker.com/linux/ubuntu \
+  +    $(lsb_release -cs) \
+  +    stable" && \
+  +    apt-get update && apt-get install docker-ce -y
+
+  ENV DAPPER_ENV REPO TAG DRONE_TAG
+  ENV DAPPER_SOURCE /go/src/github.com/rancher/telemetry/
   ```
   
   * Makefile
@@ -195,11 +213,19 @@ _**General Notes:**_
 		
   * scripts/version  
   ```diff   
-  +#if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-  +#   DIRTY="-dirty"
-  +#fi		
-	
-  +GIT_TAG=v0.5.2	
+  @@ -1,11 +1,11 @@
+  #!/bin/bash
+
+  -if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  -    DIRTY="-dirty"
+  -fi
+
+  COMMIT=$(git rev-parse --short HEAD)
+  -GIT_TAG=${DRONE_TAG:-$(git tag -l --contains HEAD | head -n 1)}
+  +GIT_TAG=v0.5.2
+
+  if [[ -z "$DIRTY" && -n "$GIT_TAG" ]]; then
+      VERSION=$GIT_TAG	
   ```
 
 * Build Telemetry   
