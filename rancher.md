@@ -154,6 +154,7 @@ _**General Notes:**_
 	
 * Download source code  
   ```sh  
+  cd /<source_root>/
   git clone https://github.com/rancher/telemetry.git
   cd telemetry/
   git checkout v0.5.2
@@ -314,7 +315,7 @@ _**General Notes:**_
   ```  
   
 * Makefile   
-  ```shell  
+  ```diff   
   @@ -2,7 +2,8 @@ TARGETS := $(shell ls scripts)  
 
   - .dapper:  
@@ -361,7 +362,18 @@ _**General Notes:**_
   +ENV ETCD_UNSUPPORTED_ARCH=s390x
   ENV SSL_CERT_DIR /etc/rancher/ssl
   VOLUME /var/lib/rancher
-  ```
+  ```  
+  
+* scripts/ci   
+  ```diff   
+  @@ -5,5 +5,5 @@ cd $(dirname $0)
+
+   ./validate
+   ./build
+  -./test
+  +#./test
+   ./package
+  ```   	   
    
 #### 2.3) Build Rancher   
 
