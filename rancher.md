@@ -45,7 +45,7 @@ _**General Notes:**_
 	git checkout v0.3.4
 	./scripts/build     
   ```   
-  _*Note*: Binary gets created in `$GOPATH/src/github.com/rancher/dapper/bin`. Copy it in `/<source_root>/` for further use_     
+  _**Note**: Binary gets created in `$GOPATH/src/github.com/rancher/dapper/bin`. Copy it in `/<source_root>/` for further use_     
 
 
 #### 1.4) Build docker-machine   
@@ -135,7 +135,7 @@ _**General Notes:**_
   ```sh 
   make   
   ```
-  _*Note*: docker-machine binary gets generated in `/<source_root>/machine-package-0.13.0-rancher2/bin` folder. Copy it to `/<source_root>/`._
+  _**Note**: docker-machine binary gets generated in `/<source_root>/machine-package-0.13.0-rancher2/bin` folder. Copy it to `/<source_root>/`._
 	
 	
 #### 1.5) Build docker-machine-driver-packet  
@@ -143,11 +143,11 @@ _**General Notes:**_
   ```sh   
   cd $GOPATH   
   go get -u github.com/packethost/docker-machine-driver-packet
-  cd go/src/github.com/packethost/docker-machine-driver-packet/
+  cd src/github.com/packethost/docker-machine-driver-packet/
   make
   ```
   
-  _*Note*: docker-machine-driver-packet binary gets generated in `/<source_root>/src/github.com/packethost/docker-machine-driver-packet/docker-machine-driver-packet/` folder. Copy it to `/<source_root>/`._	
+  _**Note**: docker-machine-driver-packet binary gets generated in `/<source_root>/src/github.com/packethost/docker-machine-driver-packet/bin/docker-machine-driver-packet/` folder. Copy it to `/<source_root>/`._	
 	
 	
 #### 1.6) Build Telemetry   
@@ -157,7 +157,8 @@ _**General Notes:**_
   git clone https://github.com/rancher/telemetry.git
   cd telemetry/
   git checkout v0.5.2
-  cp /<source_root>/dapper .
+  cp /<source_root>/dapper .    
+  mv dapper .dapper     
   ```
   
 * Edit below files  
@@ -199,15 +200,14 @@ _**General Notes:**_
   
   * Makefile
   ```diff  
-  @@ -2,7 +2,8 @@ TARGETS := $(shell ls scripts)
+  @@ -2,7 +2,8 @@ TARGETS := $(shell ls scripts)  
 
-   .dapper:
-          @echo Downloading dapper
-  -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp
-  +	      @cp /<source_root>/dapper > .dapper.tmp
-          @@chmod +x .dapper.tmp
-          @./.dapper.tmp -v
-          @mv .dapper.tmp .dapper		
+  - .dapper:  
+  -       @echo Downloading dapper  
+  -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp   
+  -       @@chmod +x .dapper.tmp  
+  -       @./.dapper.tmp -v  
+  -       @mv .dapper.tmp .dapper  
   ```
 		
 		
@@ -232,7 +232,7 @@ _**General Notes:**_
   ```sh  
   make  
   ```
-  _*Note*: The telemetry binary would be generated in `bin` folder. Copy it to `/<source_root>/`._   
+  _**Note**: The telemetry binary would be generated in `bin` folder. Copy it to `/<source_root>/`._   
 	
 
 	
@@ -244,6 +244,8 @@ _**General Notes:**_
   git clone https://github.com/rancher/rancher.git  
   cd rancher/  
   git checkout v2.1.5  
+  cp /<source_root>/dapper .    
+  mv dapper .dapper     
   ```  
    
 #### 2.2) Edit below files  
@@ -297,18 +299,17 @@ _**General Notes:**_
   ```  
   
 * Makefile   
-  ```diff  
-  @@ -2,7 +2,8 @@ TARGETS := $(shell ls scripts)
+  ```shell  
+  @@ -2,7 +2,8 @@ TARGETS := $(shell ls scripts)  
 
-   .dapper:
-          @echo Downloading dapper
-  -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp
-  +       @cp /<source_root>/dapper > .dapper.tmp
-          @@chmod +x .dapper.tmp
-          @./.dapper.tmp -v
-          @mv .dapper.tmp .dapper
-  ```  	
-		
+  - .dapper:  
+  -       @echo Downloading dapper  
+  -       @curl -sL https://releases.rancher.com/dapper/latest/dapper-`uname -s`-`uname -m` > .dapper.tmp   
+  -       @@chmod +x .dapper.tmp  
+  -       @./.dapper.tmp -v  
+  -       @mv .dapper.tmp .dapper  
+  ```   	 
+	
 
 * package/Dockerfile   
 
@@ -331,7 +332,7 @@ _**General Notes:**_
   ```shell  
   make  
   ```  
-  _*Note*: `rancher/rancher:dev` and `rancher/rancher-agent:dev` docker images will be generated after this step._ 
+  _**Note**: `rancher/rancher:dev` and `rancher/rancher-agent:dev` docker images will be generated after this step._ 
   
   
 #### 2.4) Starting Rancher server  
