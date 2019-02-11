@@ -257,41 +257,40 @@ _**General Notes:**_
 * Edit Dockerfile.dapper  
 
   ```diff  
-  @@ -1,30 +1,37 @@
-  FROM ubuntu:18.04
-  # FROM arm=armhf/ubuntu:16.04
-  -
+  @@ -1,30 +1,36 @@
+   FROM ubuntu:18.04
+   # FROM arm=armhf/ubuntu:16.04
+
   -ARG DAPPER_HOST_ARCH
   +ENV ARCH s390x
   +ENV DAPPER_HOST_ARCH s390x
-  ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
-  ENV CATTLE_HELM_VERSION v2.10.0-rancher5
+   ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
+   ENV CATTLE_HELM_VERSION v2.10.0-rancher5
 
-  RUN apt-get update && \
-  -    apt-get install -y gcc ca-certificates git wget curl vim less file xz-utils unzip && \
+   RUN apt-get update && \
+       apt-get install -y gcc ca-certificates git wget curl vim less file xz-utils unzip && \
   -    curl -sLf https://github.com/rancher/machine-package/releases/download/v0.13.0-rancher2/docker-machine.tar.gz | tar xvzf - -C /usr/bin && \
-  -    rm -f /bin/sh && ln -s /bin/bash /bin/sh
-  +    apt-get install -y gcc ca-certificates git wget curl vim less file xz-utils unzip
+       rm -f /bin/sh && ln -s /bin/bash /bin/sh
+
+  -ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \  
   +COPY docker-machine /usr/bin/docker-machine
   +COPY docker-machine-driver-packet /usr/bin/docker-machine-driver-packet
-
-  -ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
+  +
   +ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_s390x=s390x GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
-    GOPATH=/go PATH=/go/bin:/usr/local/go/bin:${PATH} SHELL=/bin/bash
-  -RUN wget -O - https://storage.googleapis.com/golang/go1.11.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
-  +RUN wget -O - https://storage.googleapis.com/golang/go1.11.linux-s390x.tar.gz | tar -xzf - -C /usr/local && \
-    go get github.com/rancher/trash && go get golang.org/x/lint/golint
+       GOPATH=/go PATH=/go/bin:/usr/local/go/bin:${PATH} SHELL=/bin/bash
+
+   RUN wget -O - https://storage.googleapis.com/golang/go1.11.linux-${!GOLANG_ARCH}.tar.gz | tar -xzf - -C /usr/local && \
+       go get github.com/rancher/trash && go get golang.org/x/lint/golint
 
   -ENV DOCKER_URL_amd64=https://get.docker.com/builds/Linux/x86_64/docker-1.10.3 \
   -    DOCKER_URL_arm=https://github.com/rancher/docker/releases/download/v1.10.3-ros1/docker-1.10.3_arm \
   -    DOCKER_URL=DOCKER_URL_${ARCH}
-
+  -
   -RUN curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/helm > /usr/bin/helm && \
   -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/tiller > /usr/bin/tiller && \
   -    chmod +x /usr/bin/helm /usr/bin/tiller
-  
+  -
   -RUN wget -O - ${!DOCKER_URL} > /usr/bin/docker && chmod +x /usr/bin/docker
-
   +RUN wget https://storage.googleapis.com/kubernetes-helm/helm-v2.12.3-linux-s390x.tar.gz && \
   +        tar -xvzf helm-v2.12.3-linux-s390x.tar.gz && \
   +        cd linux-s390x/ && cp ./helm /usr/bin/helm  && \
@@ -305,16 +304,16 @@ _**General Notes:**_
   +    stable" && \
   +    apt-get update && apt-get install docker-ce -y
 
-  RUN apt-get update && \
-      apt-get install -y tox
-  @@ -35,6 +42,7 @@ ENV DAPPER_OUTPUT ./bin ./dist
-  ENV DAPPER_DOCKER_SOCKET true
-  ENV TRASH_CACHE ${DAPPER_SOURCE}/.trash-cache
-  ENV HOME ${DAPPER_SOURCE}
+   RUN apt-get update && \
+       apt-get install -y tox
+  @@ -35,6 +41,7 @@ ENV DAPPER_OUTPUT ./bin ./dist
+   ENV DAPPER_DOCKER_SOCKET true
+   ENV TRASH_CACHE ${DAPPER_SOURCE}/.trash-cache
+   ENV HOME ${DAPPER_SOURCE}
   +ENV ETCD_UNSUPPORTED_ARCH=s390x
-  WORKDIR ${DAPPER_SOURCE}
+   WORKDIR ${DAPPER_SOURCE}
 
-  ENTRYPOINT ["./scripts/entry"]
+   ENTRYPOINT ["./scripts/entry"]
   ```  
   
 * Makefile   
