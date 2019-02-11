@@ -246,7 +246,10 @@ _**General Notes:**_
   cd rancher/  
   git checkout v2.1.5  
   cp /<source_root>/dapper .    
-  mv dapper .dapper     
+  mv dapper .dapper  
+  cp /<source_root>/docker-machine .
+  cp /<source_root>/docker-machine-driver-packet .
+  cp /<source_root>/telemetry .   
   ```  
    
 #### 2.2) Edit below files  
@@ -269,8 +272,8 @@ _**General Notes:**_
   -    curl -sLf https://github.com/rancher/machine-package/releases/download/v0.13.0-rancher2/docker-machine.tar.gz | tar xvzf - -C /usr/bin && \
   -    rm -f /bin/sh && ln -s /bin/bash /bin/sh
   +    apt-get install -y gcc ca-certificates git wget curl vim less file xz-utils unzip
-  +COPY /<source_root>/docker-machine /usr/bin/docker-machine
-  +COPY /<source_root>/docker-machine-driver-packet /usr/bin/docker-machine-driver-packet
+  +COPY docker-machine /usr/bin/docker-machine
+  +COPY docker-machine-driver-packet /usr/bin/docker-machine-driver-packet
 
   -ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
   +ENV GOLANG_ARCH_amd64=amd64 GOLANG_ARCH_s390x=s390x GOLANG_ARCH_arm=armv6l GOLANG_ARCH=GOLANG_ARCH_${ARCH} \
@@ -342,8 +345,8 @@ _**General Notes:**_
   -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/tiller > /usr/bin/tiller && \
   -    curl -sLf https://github.com/rancher/telemetry/releases/download/${TELEMETRY_VERSION}/telemetry > /usr/bin/telemetry && \
   -    chmod +x /usr/bin/helm /usr/bin/tini /usr/bin/telemetry /usr/bin/tiller
-  +COPY /<source_root>/telemetry /usr/bin/telemetry
-  +COPY /<source_root>/docker-machine /usr/bin/docker-machine
+  +COPY telemetry /usr/bin/telemetry
+  +COPY docker-machine /usr/bin/docker-machine
   +
   +RUN curl -sLf https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini-static-s390x > /usr/bin/tini && \
   +    wget https://storage.googleapis.com/kubernetes-helm/helm-v2.12.3-linux-s390x.tar.gz && \
