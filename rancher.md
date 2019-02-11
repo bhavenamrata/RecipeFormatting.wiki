@@ -249,7 +249,7 @@ _**General Notes:**_
   mv dapper .dapper  
   cp /<source_root>/docker-machine .
   cp /<source_root>/docker-machine-driver-packet .
-  cp /<source_root>/telemetry .   
+  cp /<source_root>/telemetry ./package  
   ```  
    
 #### 2.2) Edit below files  
@@ -346,7 +346,6 @@ _**General Notes:**_
   -    curl -sLf https://github.com/rancher/telemetry/releases/download/${TELEMETRY_VERSION}/telemetry > /usr/bin/telemetry && \
   -    chmod +x /usr/bin/helm /usr/bin/tini /usr/bin/telemetry /usr/bin/tiller
   +COPY telemetry /usr/bin/telemetry
-  +COPY docker-machine /usr/bin/docker-machine
   +
   +RUN curl -sLf https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini-static-s390x > /usr/bin/tini && \
   +    wget https://storage.googleapis.com/kubernetes-helm/helm-v2.12.3-linux-s390x.tar.gz && \
