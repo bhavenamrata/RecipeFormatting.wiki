@@ -359,7 +359,7 @@ _**General Notes:**_
   +    tar -xvzf helm-v2.12.3-linux-s390x.tar.gz && \
   +    cd linux-s390x/ && cp ./helm /usr/bin/helm  && \
   +    cp ./tiller /usr/bin/tiller && \
-  +    chmod +x /usr/bin/helm /usr/bin/tiller
+  +    chmod +x /usr/bin/tini /usr/bin/helm /usr/bin/tiller
 
    ENV CATTLE_UI_PATH /usr/share/rancher/ui
    ENV CATTLE_UI_VERSION 2.1.19
