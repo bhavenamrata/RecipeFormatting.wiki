@@ -333,20 +333,27 @@ _**General Notes:**_
 * package/Dockerfile   
 
   ```diff   
-  @@ -16,14 +16,22 @@ ENV LOGLEVEL_VERSION v0.1
-  ENV TINI_VERSION v0.18.0
-  ENV TELEMETRY_VERSION v0.5.1
+  @@ -1,5 +1,5 @@
+   FROM ubuntu:18.04
+  -RUN apt-get update && apt-get install -y git curl ca-certificates unzip xz-utils && \
+  +RUN apt-get update && apt-get install -y git curl ca-certificates unzip xz-utils wget && \
+       useradd rancher && \
+       mkdir -p /var/lib/rancher/etcd /var/lib/cattle && \
+       chown -R rancher /var/lib/rancher /var/lib/cattle /usr/local/bin
+  @@ -16,14 +16,15 @@ ENV LOGLEVEL_VERSION v0.1
+   ENV TINI_VERSION v0.18.0
+   ENV TELEMETRY_VERSION v0.5.1
 
   -RUN curl -sLf https://github.com/rancher/machine-package/releases/download/${CATTLE_MACHINE_VERSION}/docker-machine.tar.gz | tar xvzf - -C /usr/bin && \
   -    curl -sLf https://github.com/rancher/loglevel/releases/download/${LOGLEVEL_VERSION}/loglevel-amd64-${LOGLEVEL_VERSION}.tar.gz | tar xvzf - -C /usr/bin
+  +COPY telemetry /usr/bin/telemetry
+  +#COPY docker-machine /usr/bin/docker-machine
 
   -RUN curl -sLf https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini > /usr/bin/tini && \
   -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/helm > /usr/bin/helm && \
   -    curl -sLf https://github.com/rancher/helm/releases/download/${CATTLE_HELM_VERSION}/tiller > /usr/bin/tiller && \
   -    curl -sLf https://github.com/rancher/telemetry/releases/download/${TELEMETRY_VERSION}/telemetry > /usr/bin/telemetry && \
   -    chmod +x /usr/bin/helm /usr/bin/tini /usr/bin/telemetry /usr/bin/tiller
-  +COPY telemetry /usr/bin/telemetry
-  +
   +RUN curl -sLf https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini-static-s390x > /usr/bin/tini && \
   +    wget https://storage.googleapis.com/kubernetes-helm/helm-v2.12.3-linux-s390x.tar.gz && \
   +    tar -xvzf helm-v2.12.3-linux-s390x.tar.gz && \
@@ -354,16 +361,16 @@ _**General Notes:**_
   +    cp ./tiller /usr/bin/tiller && \
   +    chmod +x /usr/bin/helm /usr/bin/tiller
 
-  ENV CATTLE_UI_PATH /usr/share/rancher/ui
-  ENV CATTLE_UI_VERSION 2.1.19
-  @@ -59,7 +67,7 @@ RUN chmod +x /usr/bin/entrypoint.sh
-  ENV CATTLE_AGENT_IMAGE rancher/rancher-agent:${VERSION}
-  ENV CATTLE_WINDOWS_AGENT_IMAGE rancher/rancher-agent:${VERSION}-nanoserver-1803
-  ENV CATTLE_SERVER_IMAGE rancher/rancher
+   ENV CATTLE_UI_PATH /usr/share/rancher/ui
+   ENV CATTLE_UI_VERSION 2.1.19
+  @@ -59,7 +60,7 @@ RUN chmod +x /usr/bin/entrypoint.sh
+   ENV CATTLE_AGENT_IMAGE rancher/rancher-agent:${VERSION}
+   ENV CATTLE_WINDOWS_AGENT_IMAGE rancher/rancher-agent:${VERSION}-nanoserver-1803
+   ENV CATTLE_SERVER_IMAGE rancher/rancher
   -
   +ENV ETCD_UNSUPPORTED_ARCH=s390x
-  ENV SSL_CERT_DIR /etc/rancher/ssl
-  VOLUME /var/lib/rancher
+   ENV SSL_CERT_DIR /etc/rancher/ssl
+   VOLUME /var/lib/rancher  
   ```  
   
 * scripts/ci   
